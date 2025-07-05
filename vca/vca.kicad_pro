@@ -48,57 +48,55 @@
         "silk_text_thickness": 0.1,
         "silk_text_upright": false,
         "zones": {
-          "min_clearance": 0.5
+          "min_clearance": 0.0
         }
       },
-      "diff_pair_dimensions": [],
+      "diff_pair_dimensions": [
+        {
+          "gap": 0.0,
+          "via_gap": 0.0,
+          "width": 0.0
+        }
+      ],
       "drc_exclusions": [
         [
-          "copper_edge_clearance|100500000|138500000|8239fa71-935a-4eb7-b509-be6f78c0ff5e|e2e1e767-743a-4674-9f9d-1d2a66a2ab3d",
+          "copper_edge_clearance|100500000|44750000|8239fa71-935a-4eb7-b509-be6f78c0ff5e|114efe29-966a-4a76-a501-c16d60748546",
           ""
         ],
         [
-          "copper_edge_clearance|100500000|44500000|8239fa71-935a-4eb7-b509-be6f78c0ff5e|114efe29-966a-4a76-a501-c16d60748546",
+          "copper_edge_clearance|120500000|134139822|8239fa71-935a-4eb7-b509-be6f78c0ff5e|738b89b1-31bd-4fdc-8dec-d39134df035d",
           ""
         ],
         [
-          "copper_edge_clearance|120500000|134139822|8239fa71-935a-4eb7-b509-be6f78c0ff5e|b521a3d1-1680-4288-8c61-64a9b2147c3b",
+          "copper_edge_clearance|82250000|42000000|a25d0996-0fdf-4bce-b203-6c914c09ab9e|2e0da778-9dc7-4982-aa57-bb32b1746a87",
           ""
         ],
         [
-          "copper_edge_clearance|120500000|62000000|8239fa71-935a-4eb7-b509-be6f78c0ff5e|a63e0770-7865-4e09-a943-2a01d53602cd",
+          "copper_edge_clearance|85640000|52900000|27001f78-d7f2-496f-9bdc-927e3c60afcf|bf436f4a-4af6-4913-9fa4-d53a38446ca4",
           ""
         ],
         [
-          "copper_edge_clearance|79500000|138500000|a25d0996-0fdf-4bce-b203-6c914c09ab9e|2434c7e7-e55b-4bf5-b609-7e757b2011c4",
+          "copper_edge_clearance|85640000|77900000|6b435d4a-a6db-4d3a-b873-8991aefe85d3|e92b4d3f-3c36-440a-acba-4313ca4fddee",
           ""
         ],
         [
-          "copper_edge_clearance|82000000|42000000|a25d0996-0fdf-4bce-b203-6c914c09ab9e|57f26a9f-3c17-40b1-909f-0a9e5362c035",
+          "copper_edge_clearance|93350000|52900000|89740d47-0141-4cd2-8665-8070a14fe3b1|8177a9da-6222-40be-b466-b4047152c43b",
           ""
         ],
         [
-          "copper_edge_clearance|85640000|52900000|8a170e52-b9dd-46d1-b12e-2d5c982cf32e|bf436f4a-4af6-4913-9fa4-d53a38446ca4",
+          "copper_edge_clearance|93350000|77900000|701e3a75-6770-4824-ba07-d06b9b5e1ff1|fd132b14-e83f-44d4-ba3d-331417a202ba",
           ""
         ],
         [
-          "copper_edge_clearance|85640000|77900000|b7690f76-7a50-469f-90bd-53d03f2c7c0c|e92b4d3f-3c36-440a-acba-4313ca4fddee",
+          "copper_edge_clearance|99500000|134139822|a25d0996-0fdf-4bce-b203-6c914c09ab9e|a0494f54-d75f-4d0d-836f-94ea9dedfd92",
           ""
         ],
         [
-          "copper_edge_clearance|93350000|52900000|24b55196-d041-4e47-a4bc-3dee64f1fab8|8177a9da-6222-40be-b466-b4047152c43b",
+          "silk_over_copper|92750000|96950000|08ba7827-b65c-4fff-b75b-6933e2d190a5|00000000-0000-0000-0000-000000000000",
           ""
         ],
         [
-          "copper_edge_clearance|93350000|77900000|4963aac4-084d-49dd-9041-7bcdbb94e10a|fd132b14-e83f-44d4-ba3d-331417a202ba",
-          ""
-        ],
-        [
-          "copper_edge_clearance|99500000|134139822|a25d0996-0fdf-4bce-b203-6c914c09ab9e|7dab864d-1503-4e45-9dc8-3458477183fd",
-          "this is intentional"
-        ],
-        [
-          "copper_edge_clearance|99500000|62000000|a25d0996-0fdf-4bce-b203-6c914c09ab9e|ae2c9f7a-b355-4913-bfef-1f0d27dced97",
+          "silk_over_copper|93800000|98500000|084ce2da-6507-4684-9759-41fd50659882|00000000-0000-0000-0000-000000000000",
           ""
         ]
       ],
@@ -176,8 +174,8 @@
         "min_microvia_drill": 0.1,
         "min_resolved_spokes": 2,
         "min_silk_clearance": 0.0,
-        "min_text_height": 0.8,
-        "min_text_thickness": 0.08,
+        "min_text_height": 0.6,
+        "min_text_thickness": 0.075,
         "min_through_hole_diameter": 0.3,
         "min_track_width": 0.0,
         "min_via_annular_width": 0.1,
@@ -229,7 +227,9 @@
           "td_width_to_size_filter_ratio": 0.9
         }
       ],
-      "track_widths": [],
+      "track_widths": [
+        0.0
+      ],
       "tuning_pattern_settings": {
         "diff_pair_defaults": {
           "corner_radius_percentage": 80,
@@ -256,7 +256,12 @@
           "spacing": 0.6
         }
       },
-      "via_dimensions": [],
+      "via_dimensions": [
+        {
+          "diameter": 0.0,
+          "drill": 0.0
+        }
+      ],
       "zones_allow_external_fillets": false
     },
     "ipc2581": {
