@@ -37,6 +37,8 @@ extern uint32_t adc_run();
 #define _FLASH_READ16(address) *(__IO uint16_t *)(address)
 #define _FLASH_READ8(address) *(__IO uint8_t *)(address)
 extern void flash_write32(uint32_t address, uint32_t value);
+extern void flash_write(uint32_t address, const void *data, size_t size);
+extern void flash_write_string(uint32_t address, const char *text, size_t max_length);
 
 #ifdef __cplusplus
 }

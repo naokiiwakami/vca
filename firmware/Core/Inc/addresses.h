@@ -16,7 +16,11 @@
 
 #define STORAGE_BASE_ADDRESS 0x803f800
 
-#define ADDR_UID (STORAGE_BASE_ADDRESS + 0x0)
+#define ADDR_MODULE_UID (STORAGE_BASE_ADDRESS + 0x0)
+#define ADDR_MODULE_NAME (STORAGE_BASE_ADDRESS + 0x8) /* - 0x48 */
+#define ADDR_PROFILE (STORAGE_BASE_ADDRESS + 0x48)
+
+#define ADDR_UNSET 0xffffffff
 
 /*
 #ifdef __cplusplus

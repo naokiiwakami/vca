@@ -1,4 +1,5 @@
 "./Core/Src/analog3_internal.o"
+"./Core/Src/config.o"
 "./Core/Src/main.o"
 "./Core/Src/peripherals.o"
 "./Core/Src/stm32c0xx_hal_msp.o"
@@ -30,3 +31,4 @@
 "./Drivers/STM32C0xx_HAL_Driver/Src/stm32c0xx_hal_uart.o"
 "./Drivers/STM32C0xx_HAL_Driver/Src/stm32c0xx_hal_uart_ex.o"
 "./analog3/src/analog3.o"
+"./analog3/src/stream.o"

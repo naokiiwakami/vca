@@ -771,7 +771,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
     }
 
     // Process received data (example: blink LED, print via UART, etc.)
-    process_can_rx_message(RxHeader, RxData);
+    handle_can_rx_message(RxHeader, RxData);
   }
 }
 

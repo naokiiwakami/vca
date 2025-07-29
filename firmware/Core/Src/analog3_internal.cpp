@@ -9,16 +9,40 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <algorithm>
+#include <string>
+
 #include "main.h"
 
 #include "analog3/analog3.h"
+#include "analog3/property.h"
 
 #include "addresses.h"
 #include "analog3_internal.h"
+#include "config.h"
 #include "peripherals.h"
 #include "tasks.h"
 
 static analog3::Analog3 *a3 = nullptr;
+
+static void CommitString(analog3::Property *prop, uint8_t *data, uint8_t len) {
+  size_t data_len = std::min(static_cast<size_t>(len),
+                             static_cast<size_t>(A3_MAX_CONFIG_DATA_LENGTH) - 1);
+  auto dest = static_cast<std::string*>(prop->data);
+  dest->assign(reinterpret_cast<char*>(data), data_len);
+  if (prop->save_addr == ADDR_UNSET) {
+    return;
+  }
+  flash_write_string(prop->save_addr, dest->c_str(), A3_MAX_CONFIG_DATA_LENGTH);
+}
+
+static void CommitInteger(analog3::Property *prop, uint8_t *data, uint8_t len) {
+  memcpy(prop->data, data, len);
+  if (prop->save_addr == ADDR_UNSET) {
+    return;
+  }
+  flash_write(prop->save_addr, data, len);
+}
 
 class Stm32CanTxMessage : public analog3::CanTxMessage {
  private:
@@ -67,8 +91,7 @@ class Stm32CanTxMessage : public analog3::CanTxMessage {
   }
 
   void Transfer() {
-    if (HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1, &tx_header_, tx_data_)
-        != HAL_OK) {
+    if (HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1, &tx_header_, tx_data_) != HAL_OK) {
       Error_Handler();
     }
   }
@@ -120,7 +143,11 @@ struct BlinkState {
   uint32_t interval;
 
   BlinkState(GPIO_TypeDef *target_port, uint16_t target_pin, uint32_t times, uint32_t interval)
-    : target_port(target_port), target_pin(target_pin), remaining(times * 2), interval(interval) {
+      :
+      target_port(target_port),
+      target_pin(target_pin),
+      remaining(times * 2),
+      interval(interval) {
     next_tick = HAL_GetTick();
   }
 };
@@ -165,7 +192,7 @@ class Stm32Controller : public analog3::HwController {
 
  private:
   static void BlinkIndicator(void *arg) {
-    auto state = static_cast<BlinkState *>(arg);
+    auto state = static_cast<BlinkState*>(arg);
     uint32_t now = HAL_GetTick();
     if (now >= state->next_tick) {
       HAL_GPIO_TogglePin(state->target_port, state->target_pin);
@@ -179,7 +206,7 @@ class Stm32Controller : public analog3::HwController {
   }
 
   static void ReleaseBlinkState(void *arg) {
-    delete static_cast<BlinkState *>(arg);
+    delete static_cast<BlinkState*>(arg);
   }
 };
 
@@ -187,7 +214,7 @@ class Stm32Controller : public analog3::HwController {
  * Check stored
  */
 uint32_t SetUpModuleUid() {
-  uint32_t uid = _FLASH_READ32(ADDR_UID);
+  uint32_t uid = _FLASH_READ32(ADDR_MODULE_UID);
   if (uid == 0xffffffff) {
     HAL_Delay(10);
     adc_change_channel(ADC_CHANNEL_TEMPSENSOR);
@@ -195,32 +222,50 @@ uint32_t SetUpModuleUid() {
     adc_change_channel(ADC_CHANNEL_0);
     srandom(temperature);
     uid = random() & 0x1fffffff;
-    flash_write32(ADDR_UID, uid);
+    flash_write32(ADDR_MODULE_UID, uid);
   }
   return uid;
 }
 
 void init_analog3() {
   uint32_t uid = SetUpModuleUid();
-  a3 = new analog3::Analog3(uid, "amps", new Stm32Controller());
+  a3 = new analog3::Analog3(uid, MODULE_TYPE_AMPS, "amps", new Stm32Controller());
+  auto properties = a3->GetPropertiesMut();
+
+  properties->push_back({ A3_PROP_MODULE_UID, A3_TYPE_MODULE_UID, &a3->GetUid() });
+
+  properties->push_back({ A3_PROP_MODULE_TYPE, A3_TYPE_MODULE_TYPE, &a3->GetModuleType() });
+
+  properties->push_back({ A3_PROP_MODULE_NAME, A3_TYPE_MODULE_NAME, a3->GetNameMut(), CommitString,
+      ADDR_MODULE_UID });
+
+  properties->push_back({ PROP_CURRENT_PROFILE, A3_U8, &current_profile, CommitInteger,
+      ADDR_UNSET });
+
+  properties->push_back({ PROP_MAX_PROFILES, A3_U8, &max_profiles });
+
+  properties->push_back({ PROP_NUM_VOICES, A3_U8, &num_voices });
+
+  properties->push_back({ PROP_CV_DEPTH, A3_U16, &cv_depth, CommitInteger, ADDR_UNSET });
+
+  properties->push_back({ PROP_CV_OFFSET, A3_U16, &cv_offset, CommitInteger, ADDR_UNSET });
 }
 
 void sign_in() {
-  a3->SignIn();
   a3->GetHwController().SetRedIndicator();
+  a3->SignIn();
 }
 
-static void handle_can_rx_message(void *arg) {
-  auto new_message = static_cast<Stm32CanRxMessage *>(arg);
+static void consume_can_rx_message(void *arg) {
+  auto new_message = static_cast<Stm32CanRxMessage*>(arg);
   HAL_Delay(100);
   a3->HandleRxMessage(new_message);
   delete new_message;
 }
 
-void process_can_rx_message(FDCAN_RxHeaderTypeDef *rx_header,
-                            uint8_t *rx_data) {
+void handle_can_rx_message(FDCAN_RxHeaderTypeDef *rx_header, uint8_t *rx_data) {
   auto new_message = new Stm32CanRxMessage(rx_header, rx_data);
-  if (SubmitTask(handle_can_rx_message, new_message) != 0) {
+  if (SubmitTask(consume_can_rx_message, new_message) != 0) {
     delete new_message;
   }
 }

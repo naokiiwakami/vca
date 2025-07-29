@@ -5,13 +5,16 @@
 
 # Add inputs and outputs from these tool invocations to the build variables 
 CPP_SRCS += \
-../analog3/src/analog3.cpp 
+../analog3/src/analog3.cpp \
+../analog3/src/stream.cpp 
 
 OBJS += \
-./analog3/src/analog3.o 
+./analog3/src/analog3.o \
+./analog3/src/stream.o 
 
 CPP_DEPS += \
-./analog3/src/analog3.d 
+./analog3/src/analog3.d \
+./analog3/src/stream.d 
 
 
 # Each subdirectory must supply rules for building sources it contributes
@@ -21,7 +24,7 @@ analog3/src/%.o analog3/src/%.su analog3/src/%.cyclo: ../analog3/src/%.cpp analo
 clean: clean-analog3-2f-src
 
 clean-analog3-2f-src:
-	-$(RM) ./analog3/src/analog3.cyclo ./analog3/src/analog3.d ./analog3/src/analog3.o ./analog3/src/analog3.su
+	-$(RM) ./analog3/src/analog3.cyclo ./analog3/src/analog3.d ./analog3/src/analog3.o ./analog3/src/analog3.su ./analog3/src/stream.cyclo ./analog3/src/stream.d ./analog3/src/stream.o ./analog3/src/stream.su
 
 .PHONY: clean-analog3-2f-src
 

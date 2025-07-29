@@ -5,10 +5,11 @@
  *      Author: naoki
  */
 
-#if 1
 #include "peripherals.h"
 
 #include <string.h>
+
+#include <algorithm>
 
 void put_string(const char* message)
 {
@@ -73,4 +74,77 @@ void flash_write32(uint32_t address, uint32_t data)
   }
 }
 
-#endif
+void flash_write(uint32_t address, const void *data, size_t size)
+{
+  uint32_t offset = address % 8;
+  uint32_t block_address = address - offset;
+  bool init = true;
+  uint64_t value;
+  size_t index = 0;
+  if (HAL_FLASH_Unlock()) {
+    Error_Handler();
+  }
+  while (index < size) {
+    if (offset == 0 || init) {
+      value = _FLASH_READ64(block_address);
+    }
+    init = false;
+    uint8_t current = static_cast<const uint8_t *>(data)[index++];
+    value &= 0xff << (offset * 8);
+    value |= current << (offset * 8);
+    ++offset;
+    if (offset == 8 || index == size) {
+      if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, block_address, value) != HAL_OK) {
+        Error_Handler();
+      }
+      offset = 0;
+      block_address += 8;
+    }
+  }
+  if (HAL_FLASH_Lock()) {
+    Error_Handler();
+  }
+}
+
+void flash_write_string(uint32_t address, const char *text, size_t max_length)
+{
+  if (max_length > 0xff) {
+    put_string("ERROR: max_length must be less than 256\r\n");
+    Error_Handler();
+  }
+
+  uint32_t offset = address % 8;
+  uint32_t block_address = address - offset;
+
+  size_t length = std::min(strlen(text), max_length - 1);
+  uint64_t data = _FLASH_READ64(block_address) & 0xff;
+  data |= length & 0xff;
+  ++offset;
+  size_t index = 0;
+  if (HAL_FLASH_Unlock()) {
+    Error_Handler();
+  }
+  while (index < length) {
+    if (offset == 0) {
+      data = _FLASH_READ64(block_address) & 0xff;
+    }
+    data &= 0xff << (offset * 8);
+    data |= text[index++] << (offset * 8);
+    ++offset;
+    if (offset == 8) {
+      if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, block_address, data) != HAL_OK) {
+        Error_Handler();
+      }
+      offset = 0;
+      block_address += 8;
+    }
+  }
+  if (offset > 0) {
+    if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, block_address, data) != HAL_OK) {
+      Error_Handler();
+    }
+  }
+  if (HAL_FLASH_Lock()) {
+    Error_Handler();
+  }
+}

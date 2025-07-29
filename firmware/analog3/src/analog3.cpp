@@ -9,16 +9,29 @@
 
 namespace analog3 {
 
-Analog3::Analog3(uint32_t uid, const char *name, HwController *can_handler)
+#define NOWHERE 0xffffffff
+
+Analog3::Analog3(uint32_t uid, uint16_t module_type, const char *name, HwController *can_handler)
     :
     uid_(uid),
     id_(A3_ID_UNASSIGNED),
+    module_type_(module_type),
     name_ { name },
-    hw_controller_(can_handler) {
+    properties_ { },
+    hw_controller_(can_handler),
+    stream_ { } {
+  if (name_.size() > A3_MAX_CONFIG_DATA_LENGTH) {
+    name_.resize(A3_MAX_CONFIG_DATA_LENGTH);
+  }
 }
 
 Analog3::~Analog3() {
   delete hw_controller_;
+}
+
+void Analog3::Transfer(CanTxMessage *message) {
+  message->Transfer();
+  delete message;
 }
 
 void Analog3::SignIn() {
@@ -27,7 +40,7 @@ void Analog3::SignIn() {
   message->SetExtended();
   message->GetDataMut()[0] = A3_ADMIN_SIGN_IN;
   message->SetDlc(1);
-  message->Transfer();
+  Transfer(message);
 }
 
 void Analog3::NotifyId() {
@@ -38,7 +51,7 @@ void Analog3::NotifyId() {
   data[0] = A3_ADMIN_NOTIFY_ID;
   data[1] = id_ - A3_ID_IM_BASE;
   message->SetDlc(2);
-  message->Transfer();
+  Transfer(message);
 }
 
 void Analog3::HandleRxMessage(CanRxMessage *message) {
@@ -65,8 +78,7 @@ void Analog3::HandleMissionControlMessage(CanRxMessage *message) {
       }
     }
     case A3_MC_ASSIGN_MODULE_ID: {
-      uint32_t target_module = data[1] << 24 | data[2] << 16 | data[3] << 8
-          | data[4];
+      uint32_t target_module = data[1] << 24 | data[2] << 16 | data[3] << 8 | data[4];
       if (target_module == uid_) {
         id_ = data[5] + A3_ID_IM_BASE;
       }
@@ -85,34 +97,91 @@ void Analog3::HandleMissionControlMessage(CanRxMessage *message) {
 
 void Analog3::ProcessMissionControlCommand(uint8_t opcode, const uint8_t *data, uint8_t dlc) {
   switch (opcode) {
-  case A3_MC_PING: {
-    auto message = hw_controller_->CreateTxMessage();
-    message->SetId(id_);
-    message->GetDataMut()[0] = A3_IM_PING_REPLY;
-    message->SetDlc(1);
-    message->Transfer();
-    if (dlc >= 3 && data[2]) {
-      hw_controller_->BlinkBlueIndicator(5, 70);
+    case A3_MC_PING: {
+      auto message = hw_controller_->CreateTxMessage();
+      message->SetId(id_);
+      message->GetDataMut()[0] = A3_IM_PING_REPLY;
+      message->SetDlc(1);
+      Transfer(message);
+      if (dlc >= 3 && data[2]) {
+        hw_controller_->BlinkBlueIndicator(5, 70);
+      }
+      break;
     }
-    break;
+    case A3_MC_REQUEST_NAME:
+      HandleRequestName(data, dlc);
+      break;
+    case A3_MC_CONTINUE_NAME:
+      HandleContinueName(data, dlc);
+      break;
+    case A3_MC_REQUEST_CONFIG:
+      HandleRequestConfig(data, dlc);
+      break;
+    case A3_MC_CONTINUE_CONFIG:
+      HandleContinueConfig(data, dlc);
+      break;
+      /*
+       case A3_MC_MODIFY_CONFIG:
+       HandleModifyConfig();
+       break;
+       */
   }
-  /*
-  case A3_MC_REQUEST_NAME:
-      HandleRequestName();
-      break;
-  case A3_MC_CONTINUE_NAME:
-      HandleContinueName();
-      break;
-  case A3_MC_REQUEST_CONFIG:
-      HandleRequestConfig();
-      break;
-  case A3_MC_CONTINUE_CONFIG:
-      HandleContinueConfig();
-      break;
-  case A3_MC_MODIFY_CONFIG:
-      HandleModifyConfig();
-      break;
-  */
-  }}
+}
+
+void Analog3::HandleRequestName(const uint8_t *data, uint8_t dlc) {
+  uint32_t wire_addr = data[2] + A3_ID_ADMIN_WIRES_BASE;
+  stream_.InitiateAdminWrites(wire_addr, A3_PROP_MODULE_NAME, 1);
+  auto message = hw_controller_->CreateTxMessage();
+  message->SetId(wire_addr);
+
+  int32_t payload_size = stream_.FillPropertyData(properties_, message->GetDataMut(), 0);
+  message->SetDlc(payload_size);
+  Transfer(message);
+}
+
+void Analog3::HandleContinueName(const uint8_t *data, uint8_t dlc) {
+  uint32_t wire_addr = stream_.GetWireAddress();
+  if (wire_addr == A3_ID_INVALID) {
+    // no active stream, ignore.
+    return;
+  }
+  auto message = hw_controller_->CreateTxMessage();
+  message->SetId(wire_addr);
+  int32_t payload_size = stream_.FillPropertyData(properties_, message->GetDataMut(), 0);
+  message->SetDlc(payload_size);
+  Transfer(message);
+}
+
+void Analog3::HandleRequestConfig(const uint8_t *data, uint8_t dlc)
+{
+    uint32_t wire_addr = data[2] + A3_ID_ADMIN_WIRES_BASE;
+    stream_.InitiateAdminWrites(wire_addr, 0, properties_.size());
+    auto message = hw_controller_->CreateTxMessage();
+    message->SetId(wire_addr);
+    int32_t payload_index = 0;
+    message->GetDataMut()[payload_index++] = static_cast<uint8_t>(properties_.size() & 0xff);
+    while (payload_index < CAN_STD_DATA_LENGTH && !stream_.IsDone()) {
+        payload_index = stream_.FillPropertyData(properties_, message->GetDataMut(), payload_index);
+    }
+    message->SetDlc(payload_index);
+    Transfer(message);
+}
+
+void Analog3::HandleContinueConfig(const uint8_t *data, uint8_t dlc)
+{
+    uint32_t wire_addr = stream_.GetWireAddress();
+    if (wire_addr == A3_ID_INVALID) {
+        // no active stream, ignore.
+        return;
+    }
+    auto message = hw_controller_->CreateTxMessage();
+    message->SetId(wire_addr);
+    int payload_index = 0;
+    while (payload_index < CAN_STD_DATA_LENGTH && !stream_.IsDone()) {
+        payload_index = stream_.FillPropertyData(properties_, message->GetDataMut(), payload_index);
+    }
+    message->SetDlc(payload_index);
+    Transfer(message);
+}
 
 }  // namespace analog3
