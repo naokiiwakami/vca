@@ -730,14 +730,20 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc)
 
         UpdateDac(adc_channel_index, cv_depth & 0xffff);
       } else if (adc_channel_index == ADC_INDEX_CV_OFFSET) {
-        int32_t offset_value = adc_value + offset_adjustment;
+        float offset_value;
+        float wiper = (adc_value - offset_center_position) * offset_denominator;
+        if (wiper >= 0) {
+          offset_value = offset_zero + wiper * wiper * (65535 - offset_zero);
+        } else {
+          offset_value = offset_zero - wiper * wiper * offset_zero;
+        }
+        if (offset_value > 65535.5) {
+          offset_value = 65535.1;
+        }
         if (offset_value < 0) {
-          offset_value = 0;
+          offset_value = 0.0;
         }
-        if (offset_value > 0xffff) {
-          offset_value = 0xffff;
-        }
-        UpdateDac(adc_channel_index, offset_value & 0xffff);
+        UpdateDac(adc_channel_index, (int16_t)offset_value);
       }
     }
 

@@ -13,8 +13,11 @@
 #include "config.h"
 #include "peripherals.h"
 
-int16_t pot_adjustment = 0;
+uint16_t offset_center_position = 0x8000;
 int16_t offset_adjustment = 0;
+uint16_t offset_zero;
+float offset_denominator;
+
 int16_t cv_depth_adjustment = 0;
 
 #define MIN(x, y) ((x) < (y) ? (x) : (y))
@@ -27,10 +30,8 @@ enum Calibration {
 };
 
 void LoadCalibrationValues() {
-  uint16_t value = _FLASH_READ16(ADDR_OFFSET_POT_ADJ);
-  pot_adjustment = value != 0xffff ? value : 0;
-  value = _FLASH_READ16(ADDR_OFFSET_ADJ);;
-  offset_adjustment = value != 0xffff ? value : 0;
+  offset_zero = offset_center_position;
+  offset_denominator = 1.0 / (65535 - offset_center_position);
 }
 
 static Calibration SelectCalibration() {
@@ -127,7 +128,9 @@ static void CalibrateCvDepth() {
 static void CalibrateOffset() {
   put_string("start calibrating offset\r\n");
   UpdateDac(DAC_INDEX_CV_DEPTH, 0);
-  int32_t pot_center = adc_results[ADC_INDEX_CV_OFFSET];
+  offset_center_position = adc_results[ADC_INDEX_CV_OFFSET];
+  offset_denominator = 1.0 / (65535 - offset_center_position);
+  int32_t pot_center = offset_center_position;
   put_string("pot center:");
   put_hex(&pot_center, sizeof(pot_center));
   put_string("\r\n");
@@ -141,6 +144,7 @@ static void CalibrateOffset() {
   int32_t zero_point_2 = FindZeroPoint(DAC_INDEX_CV_OFFSET, ADC_INDEX_CV_2);
 
   offset_adjustment = std::min(zero_point_1, zero_point_2) - pot_center;
+  offset_zero = offset_center_position + offset_adjustment;
   put_string("adj value:");
   put_hex(&offset_adjustment, sizeof(offset_adjustment));
   put_string("\r\n");
