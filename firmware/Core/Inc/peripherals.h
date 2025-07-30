@@ -14,18 +14,6 @@
 extern "C" {
 #endif
 
-extern ADC_HandleTypeDef hadc1;
-extern DMA_HandleTypeDef hdma_adc1;
-
-extern FDCAN_HandleTypeDef hfdcan1;
-
-extern I2C_HandleTypeDef hi2c1;
-
-extern TIM_HandleTypeDef htim1;
-extern TIM_HandleTypeDef htim14;
-
-extern UART_HandleTypeDef huart1;
-
 // ADC
 #define ADC_INDEX_CV_DEPTH 0
 #define ADC_INDEX_CV_OFFSET 1
@@ -50,14 +38,6 @@ extern void put_hex(const void *data, size_t size);
 extern void FlashWrite32(uint32_t address, uint32_t value);
 extern void FlashWrite(uint32_t address, const void *data, size_t size);
 extern void FlashWriteString(uint32_t address, const char *text, size_t max_length);
-
-// button management
-typedef struct SwitchState {
-  uint8_t current_status;
-  uint8_t prev_status;
-  uint8_t debouncing;
-  uint32_t change_time;
-} switch_state_t;
 
 #ifdef __cplusplus
 }
