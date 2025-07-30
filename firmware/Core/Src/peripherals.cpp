@@ -56,7 +56,18 @@ uint32_t adc_run()
   return value;
 }
 
-void flash_write32(uint32_t address, uint32_t data)
+void UpdateDac(uint16_t index, uint16_t value)
+{
+  uint16_t address = 0b1100000 + index; // MCP4726A0 for CV depth or A1 for CV offset
+  uint8_t data[2];
+  data[0] = value >> 12;
+  data[1] = (value >> 4) & 0xff;
+  if (HAL_I2C_Master_Transmit(&hi2c1, address << 1, data, 2, 1000) != HAL_OK) {
+    Error_Handler();
+  }
+}
+
+void FlashWrite32(uint32_t address, uint32_t data)
 {
   uint32_t offset = address % 8;
   uint32_t block_address = address - offset;
@@ -74,7 +85,7 @@ void flash_write32(uint32_t address, uint32_t data)
   }
 }
 
-void flash_write(uint32_t address, const void *data, size_t size)
+void FlashWrite(uint32_t address, const void *data, size_t size)
 {
   uint32_t offset = address % 8;
   uint32_t block_address = address - offset;
@@ -90,7 +101,7 @@ void flash_write(uint32_t address, const void *data, size_t size)
     }
     init = false;
     uint8_t current = static_cast<const uint8_t *>(data)[index++];
-    value &= 0xff << (offset * 8);
+    value &= ~(0xff << (offset * 8));
     value |= current << (offset * 8);
     ++offset;
     if (offset == 8 || index == size) {
@@ -106,7 +117,7 @@ void flash_write(uint32_t address, const void *data, size_t size)
   }
 }
 
-void flash_write_string(uint32_t address, const char *text, size_t max_length)
+void FlashWriteString(uint32_t address, const char *text, size_t max_length)
 {
   if (max_length > 0xff) {
     put_string("ERROR: max_length must be less than 256\r\n");

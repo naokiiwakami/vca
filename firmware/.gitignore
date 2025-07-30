@@ -8,3 +8,5 @@
 *.ld
 .settings
 *.launch
+Debug
+Release

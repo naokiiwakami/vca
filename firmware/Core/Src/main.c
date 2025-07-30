@@ -24,6 +24,7 @@
 #include <malloc.h>
 #include <string.h>
 
+#include "calibration.h"
 #include "tasks.h"
 #include "analog3_internal.h"
 #include "peripherals.h"
@@ -46,11 +47,19 @@ const uint32_t adc_channels[] = {
 };
 
 uint16_t adc_results[4];  // Stores the 4 channel readings
+
+switch_state_t user_sw_state = {
+    .current_status = 0,
+    .prev_status = 0,
+    .debouncing = 0,
+    .change_time = 0,
+};
+
+uint8_t calibrating = 0;
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
 /* USER CODE BEGIN PM */
-
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
@@ -87,88 +96,8 @@ static void MX_FLASH_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-#if 0
-void put_string(const char* message)
-{
-  HAL_UART_Transmit(&huart1, (const uint8_t *)message, strlen(message), 1000);
-}
 
-void put_hex(const void *data, size_t size)
-{
-    int i;
-    char message[17];
-    message[0] = ' ';
-    for (i = 0; i < size; ++i) {
-      uint8_t value = ((const uint8_t *)data)[size - i - 1];
-      char elem = value >> 4;
-      elem = elem < 10 ? '0' + elem : 'a' + elem - 10;
-      message[2 * i + 1] = elem;
-      elem = value & 0xf;
-      elem = elem < 10 ? '0' + elem : 'a' + elem - 10;
-      message[2 * i + 2] = elem;
-    }
-    HAL_UART_Transmit(&huart1, (const uint8_t *)message, size * 2 + 1, 1000);
-}
-
-void adc_change_channel(uint32_t adc_channel)
-{
-  ADC_ChannelConfTypeDef sConfig = {0};
-  sConfig.Channel = adc_channel;
-  sConfig.Rank = ADC_REGULAR_RANK_1;
-  sConfig.SamplingTime = ADC_SAMPLINGTIME_COMMON_1;
-  HAL_ADC_ConfigChannel(&hadc1, &sConfig);
-}
-
-uint32_t adc_run()
-{
-  HAL_ADC_Start(&hadc1);
-  while (HAL_ADC_PollForConversion(&hadc1, 1000) != HAL_OK) {}
-  uint32_t value = HAL_ADC_GetValue(&hadc1);
-  HAL_ADC_Stop(&hadc1);
-  return value;
-}
-
-void flash_write32(uint32_t address, uint32_t data)
-{
-  uint32_t offset = address % 8;
-  uint32_t block_address = address - offset;
-  uint64_t current = _FLASH_READ64(block_address);
-  current &= ~((uint64_t)0xffffffff << (offset * 8));
-  current |= (uint64_t)data << (offset * 8);
-  if (HAL_FLASH_Unlock()) {
-    Error_Handler();
-  }
-  if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, block_address, current) != HAL_OK) {
-    Error_Handler();
-  }
-  if (HAL_FLASH_Lock()) {
-    Error_Handler();
-  }
-}
-#endif
-
-void send_test_can_message()
-{
-  FDCAN_TxHeaderTypeDef TxHeader;
-  uint8_t TxData[8] = {0xDE, 0xAD, 0xBE, 0xEF};
-
-  TxHeader.Identifier = 0x303;
-  TxHeader.IdType = FDCAN_STANDARD_ID;
-  TxHeader.TxFrameType = FDCAN_DATA_FRAME;
-  TxHeader.DataLength = FDCAN_DLC_BYTES_4;
-  TxHeader.ErrorStateIndicator = FDCAN_ESI_ACTIVE;
-  TxHeader.BitRateSwitch = FDCAN_BRS_OFF;
-  TxHeader.FDFormat = FDCAN_CLASSIC_CAN;
-  TxHeader.TxEventFifoControl = FDCAN_NO_TX_EVENTS;
-  TxHeader.MessageMarker = 0;
-
-  if (HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1, &TxHeader, TxData) != HAL_OK)
-  {
-    Error_Handler();
-  }
-}
-
-void init_dac()
+void InitDac()
 {
   uint8_t data[3];
   uint8_t command = 0b010; // write volatile memory
@@ -187,16 +116,36 @@ void init_dac()
   HAL_I2C_Master_Transmit(&hi2c1, address << 1, data, 3, 1000);
 }
 
-uint32_t hash(uint32_t in)
+void HandleSwitchPressed()
 {
-  uint32_t h = 0;
-  for (size_t i = 0; i < sizeof(in); ++i) {
-    uint32_t highorder = h & 0xf8000000;
-    h = h << 5;
-    h = h ^ (highorder >> 27);
-    h = h ^ ((uint8_t *)&in)[i];
+  while (HAL_GPIO_ReadPin(USER_SW_GPIO_Port, USER_SW_Pin) == 0) {
+    uint32_t now = HAL_GetTick();
+    if (now - user_sw_state.change_time > 2000) {
+      calibrating = 1;
+      Calibrate();
+      calibrating = 0;
+    }
   }
-  return h;
+}
+
+void ManageUserSw()
+{
+  uint32_t now = HAL_GetTick();
+  if (user_sw_state.debouncing) {
+    if (now >= user_sw_state.change_time + 20) {
+      user_sw_state.debouncing = 0;
+    }
+    return;
+  }
+  user_sw_state.current_status = HAL_GPIO_ReadPin(USER_SW_GPIO_Port, USER_SW_Pin) == 0;
+  if (user_sw_state.current_status != user_sw_state.prev_status) {
+    user_sw_state.debouncing = 1;
+    user_sw_state.change_time = now;
+  }
+  if (user_sw_state.current_status) {
+    HandleSwitchPressed();
+  }
+  user_sw_state.prev_status = user_sw_state.current_status;
 }
 /* USER CODE END 0 */
 
@@ -238,33 +187,23 @@ int main(void)
   MX_TIM14_Init();
   MX_FLASH_Init();
   /* USER CODE BEGIN 2 */
-  init_dac();
+  LoadCalibrationValues();
+  InitDac();
 
   HAL_TIM_PWM_Start(&htim14, TIM_CHANNEL_1);
   HAL_ADCEx_Calibration_Start(&hadc1);
 
-  init_analog3();
-
-  // HAL_Delay(10);
-
-  // adc_change_channel(&hadc1, adc_channels[0]);
+  InitAnalog3();
 
   HAL_Delay(10);
   put_string("\r\nAnalog3 VCA\r\n");
 
-  HAL_Delay(10);
+  HAL_Delay(20);
 
-  // send_test_can_message();
-
-  HAL_Delay(10);
-
-  // uint32_t r = hash(temperature);
-  // put_hex(&r, sizeof(r));
-  // put_string("\r\n");
   HAL_TIM_Base_Start_IT(&htim1);
 
-  // The module is ready to run. Signing into the A3 network
-  sign_in();
+  // The module is ready to run. Signing into the A3 network.
+  SignIn();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -275,27 +214,7 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
     CheckForTask();
-    /*
-    HAL_GPIO_TogglePin(a3_ind, a3_pin);
-    HAL_GPIO_TogglePin(OFFSET_IND_RED_GPIO_Port, OFFSET_IND_RED_Pin);
-    HAL_GPIO_TogglePin(CV_IND_GREEN_GPIO_Port, CV_IND_GREEN_Pin);
-    HAL_Delay(500);
-
-    if (HAL_GPIO_ReadPin(USER_SW_GPIO_Port, USER_SW_Pin) == 0) {
-      // HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
-      // send_test_can_message();
-      HAL_GPIO_WritePin(a3_ind, a3_pin, GPIO_PIN_RESET);
-      if (a3_ind == A3_IND_RED_GPIO_Port && a3_pin == A3_IND_RED_Pin) {
-        a3_ind = A3_IND_BLUE_GPIO_Port;
-        a3_pin = A3_IND_BLUE_Pin;
-      } else {
-        a3_ind = A3_IND_RED_GPIO_Port;
-        a3_pin = A3_IND_RED_Pin;
-      }
-      HAL_Delay(100);
-      while (HAL_GPIO_ReadPin(USER_SW_GPIO_Port, USER_SW_Pin) == 0) {}
-    }
-    */
+    ManageUserSw();
   }
   /* USER CODE END 3 */
 }
@@ -617,7 +536,7 @@ static void MX_TIM14_Init(void)
 
   /* USER CODE END TIM14_Init 1 */
   htim14.Instance = TIM14;
-  htim14.Init.Prescaler = 4;
+  htim14.Init.Prescaler = 1;
   htim14.Init.CounterMode = TIM_COUNTERMODE_UP;
   htim14.Init.Period = 65535;
   htim14.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
@@ -639,6 +558,7 @@ static void MX_TIM14_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN TIM14_Init 2 */
+  __HAL_TIM_ENABLE_OCxPRELOAD(&htim14, TIM_CHANNEL_1);
 
   /* USER CODE END TIM14_Init 2 */
   HAL_TIM_MspPostInit(&htim14);
@@ -749,7 +669,7 @@ static void MX_GPIO_Init(void)
   /*Configure GPIO pin : USER_SW_Pin */
   GPIO_InitStruct.Pin = USER_SW_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(USER_SW_GPIO_Port, &GPIO_InitStruct);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
@@ -771,7 +691,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
     }
 
     // Process received data (example: blink LED, print via UART, etc.)
-    handle_can_rx_message(RxHeader, RxData);
+    HandleCanRxMessage(RxHeader, RxData);
   }
 }
 
@@ -788,7 +708,7 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc)
     // Save result
     adc_results[adc_channel_index] = adc_value;
 
-    if (count++ % 1000 == 0) {
+    if (count++ % 10000 == 0) {
       put_string("adc complete values");
       for (int i = 0; i < 4; ++i) {
         put_hex(&adc_results[i], sizeof(uint16_t));
@@ -796,15 +716,31 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc)
       put_string("\r\n");
     }
 
-    if (adc_channel_index == 0 || adc_channel_index == 1) {
-      __HAL_TIM_SET_COMPARE(&htim14, TIM_CHANNEL_1, ~adc_value);
+    if (!calibrating) {
+      if (adc_channel_index == ADC_INDEX_CV_DEPTH) {
+        __HAL_TIM_SET_COMPARE(&htim14, TIM_CHANNEL_1, ~adc_value);
 
-      uint16_t address = 0b1100000 + adc_channel_index; // MCP4726A1
-      uint8_t data[2];
-      data[0] = adc_value >> 12;
-      data[1] = (adc_value >> 4) & 0xff;
-      HAL_I2C_Master_Transmit(&hi2c1, address << 1, data, 2, 1000);
+        int32_t cv_depth = adc_value + cv_depth_adjustment;
+        if (cv_depth < 0) {
+          cv_depth = 0;
+        }
+        if (cv_depth > 0xffff) {
+          cv_depth = 0xffff;
+        }
+
+        UpdateDac(adc_channel_index, cv_depth & 0xffff);
+      } else if (adc_channel_index == ADC_INDEX_CV_OFFSET) {
+        int32_t offset_value = adc_value + offset_adjustment;
+        if (offset_value < 0) {
+          offset_value = 0;
+        }
+        if (offset_value > 0xffff) {
+          offset_value = 0xffff;
+        }
+        UpdateDac(adc_channel_index, offset_value & 0xffff);
+      }
     }
+
 
     // Update channel index
     adc_channel_index = (adc_channel_index + 1) % 4;

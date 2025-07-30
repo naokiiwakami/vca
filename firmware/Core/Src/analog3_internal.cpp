@@ -33,7 +33,7 @@ static void CommitString(analog3::Property *prop, uint8_t *data, uint8_t len) {
   if (prop->save_addr == ADDR_UNSET) {
     return;
   }
-  flash_write_string(prop->save_addr, dest->c_str(), A3_MAX_CONFIG_DATA_LENGTH);
+  FlashWriteString(prop->save_addr, dest->c_str(), A3_MAX_CONFIG_DATA_LENGTH);
 }
 
 static void CommitInteger(analog3::Property *prop, uint8_t *data, uint8_t len) {
@@ -41,7 +41,7 @@ static void CommitInteger(analog3::Property *prop, uint8_t *data, uint8_t len) {
   if (prop->save_addr == ADDR_UNSET) {
     return;
   }
-  flash_write(prop->save_addr, data, len);
+  FlashWrite(prop->save_addr, data, len);
 }
 
 class Stm32CanTxMessage : public analog3::CanTxMessage {
@@ -215,6 +215,9 @@ class Stm32Controller : public analog3::HwController {
  */
 uint32_t SetUpModuleUid() {
   uint32_t uid = _FLASH_READ32(ADDR_MODULE_UID);
+  put_string("stored UID:");
+  put_hex(&uid, sizeof(uid));
+  put_string("\r\n");
   if (uid == 0xffffffff) {
     HAL_Delay(10);
     adc_change_channel(ADC_CHANNEL_TEMPSENSOR);
@@ -222,12 +225,12 @@ uint32_t SetUpModuleUid() {
     adc_change_channel(ADC_CHANNEL_0);
     srandom(temperature);
     uid = random() & 0x1fffffff;
-    flash_write32(ADDR_MODULE_UID, uid);
+    FlashWrite32(ADDR_MODULE_UID, uid);
   }
   return uid;
 }
 
-void init_analog3() {
+void InitAnalog3() {
   uint32_t uid = SetUpModuleUid();
   a3 = new analog3::Analog3(uid, MODULE_TYPE_AMPS, "amps", new Stm32Controller());
   auto properties = a3->GetPropertiesMut();
@@ -251,7 +254,7 @@ void init_analog3() {
   properties->push_back({ PROP_CV_OFFSET, A3_U16, &cv_offset, CommitInteger, ADDR_UNSET });
 }
 
-void sign_in() {
+void SignIn() {
   a3->GetHwController().SetRedIndicator();
   a3->SignIn();
 }
@@ -263,7 +266,7 @@ static void consume_can_rx_message(void *arg) {
   delete new_message;
 }
 
-void handle_can_rx_message(FDCAN_RxHeaderTypeDef *rx_header, uint8_t *rx_data) {
+void HandleCanRxMessage(FDCAN_RxHeaderTypeDef *rx_header, uint8_t *rx_data) {
   auto new_message = new Stm32CanRxMessage(rx_header, rx_data);
   if (SubmitTask(consume_can_rx_message, new_message) != 0) {
     delete new_message;

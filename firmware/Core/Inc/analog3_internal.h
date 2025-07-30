@@ -12,9 +12,9 @@
 extern "C" {
 #endif
 
-extern void init_analog3();
-extern void sign_in();
-extern void handle_can_rx_message(FDCAN_RxHeaderTypeDef *rx_header, uint8_t *rx_data);
+extern void InitAnalog3();
+extern void SignIn();
+extern void HandleCanRxMessage(FDCAN_RxHeaderTypeDef *rx_header, uint8_t *rx_data);
 
 #ifdef __cplusplus
 }
