@@ -214,7 +214,7 @@ class Stm32Controller : public analog3::HwController {
  * Check stored
  */
 uint32_t SetUpModuleUid() {
-  uint32_t uid = _FLASH_READ32(ADDR_MODULE_UID);
+  uint32_t uid = FlashRead32(ADDR_MODULE_UID);
   put_string("stored UID:");
   put_hex(&uid, sizeof(uid));
   put_string("\r\n");

@@ -5,6 +5,8 @@
  *      Author: naoki
  */
 
+#include <algorithm>
+
 #include "main.h"
 
 #include "calibration.h"
@@ -20,9 +22,6 @@ float offset_denominator;
 
 int16_t cv_depth_adjustment = 0;
 float cv_depth_denominator;
-
-#define MIN(x, y) ((x) < (y) ? (x) : (y))
-#define MAX(x, y) ((x) > (y) ? (x) : (y))
 
 enum Calibration {
   kCalNone,
@@ -59,11 +58,11 @@ static Calibration SelectCalibration() {
     }
     if (!selected) {
       uint16_t cv = adc_results[ADC_INDEX_CV_DEPTH];
-      cv_min = MIN(cv_min, cv);
-      cv_max = MAX(cv_max, cv);
+      cv_min = std::min(cv_min, cv);
+      cv_max = std::max(cv_max, cv);
       uint16_t offset = adc_results[ADC_INDEX_CV_OFFSET];
-      offset_min = MIN(offset_min, offset);
-      offset_max = MAX(offset_max, offset);
+      offset_min = std::min(offset_min, offset);
+      offset_max = std::max(offset_max, offset);
       if (cv_max - cv_min > 0x6000) {
         HAL_GPIO_WritePin(p_port, p_pin, GPIO_PIN_RESET);
         HAL_GPIO_WritePin(s_port, s_pin, GPIO_PIN_RESET);

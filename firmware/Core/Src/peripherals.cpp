@@ -71,7 +71,7 @@ void FlashWrite32(uint32_t address, uint32_t data)
 {
   uint32_t offset = address % 8;
   uint32_t block_address = address - offset;
-  uint64_t current = _FLASH_READ64(block_address);
+  uint64_t current = FlashRead64(block_address);
   current &= ~((uint64_t)0xffffffff << (offset * 8));
   current |= (uint64_t)data << (offset * 8);
   if (HAL_FLASH_Unlock()) {
@@ -97,7 +97,7 @@ void FlashWrite(uint32_t address, const void *data, size_t size)
   }
   while (index < size) {
     if (offset == 0 || init) {
-      value = _FLASH_READ64(block_address);
+      value = FlashRead64(block_address);
     }
     init = false;
     uint8_t current = static_cast<const uint8_t *>(data)[index++];
@@ -128,7 +128,7 @@ void FlashWriteString(uint32_t address, const char *text, size_t max_length)
   uint32_t block_address = address - offset;
 
   size_t length = std::min(strlen(text), max_length - 1);
-  uint64_t data = _FLASH_READ64(block_address) & 0xff;
+  uint64_t data = FlashRead64(block_address) & 0xff;
   data |= length & 0xff;
   ++offset;
   size_t index = 0;
@@ -137,7 +137,7 @@ void FlashWriteString(uint32_t address, const char *text, size_t max_length)
   }
   while (index < length) {
     if (offset == 0) {
-      data = _FLASH_READ64(block_address) & 0xff;
+      data = FlashRead64(block_address) & 0xff;
     }
     data &= 0xff << (offset * 8);
     data |= text[index++] << (offset * 8);
