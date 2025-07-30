@@ -720,15 +720,15 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc)
       if (adc_channel_index == ADC_INDEX_CV_DEPTH) {
         __HAL_TIM_SET_COMPARE(&htim14, TIM_CHANNEL_1, ~adc_value);
 
-        int32_t cv_depth = adc_value + cv_depth_adjustment;
+        float wiper = (adc_value - cv_depth_adjustment) * cv_depth_denominator;
+        float cv_depth = cv_depth_adjustment + wiper * wiper * (65535 - cv_depth_adjustment);
         if (cv_depth < 0) {
           cv_depth = 0;
         }
-        if (cv_depth > 0xffff) {
-          cv_depth = 0xffff;
+        if (cv_depth > 65535.5) {
+          cv_depth = 65535.1;
         }
-
-        UpdateDac(adc_channel_index, cv_depth & 0xffff);
+        UpdateDac(adc_channel_index, (uint16_t)cv_depth);
       } else if (adc_channel_index == ADC_INDEX_CV_OFFSET) {
         float offset_value;
         float wiper = (adc_value - offset_center_position) * offset_denominator;

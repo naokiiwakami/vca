@@ -19,6 +19,7 @@ uint16_t offset_zero;
 float offset_denominator;
 
 int16_t cv_depth_adjustment = 0;
+float cv_depth_denominator;
 
 #define MIN(x, y) ((x) < (y) ? (x) : (y))
 #define MAX(x, y) ((x) > (y) ? (x) : (y))
@@ -32,6 +33,7 @@ enum Calibration {
 void LoadCalibrationValues() {
   offset_zero = offset_center_position;
   offset_denominator = 1.0 / (65535 - offset_center_position);
+  cv_depth_denominator = 1.0 / 65535.0;
 }
 
 static Calibration SelectCalibration() {
@@ -118,6 +120,7 @@ static void CalibrateCvDepth() {
   int32_t zero_point_2 = FindZeroPoint(DAC_INDEX_CV_DEPTH, ADC_INDEX_CV_2);
 
   cv_depth_adjustment = std::min(zero_point_1, zero_point_2);
+  cv_depth_denominator = 1.0 / (65535 - cv_depth_adjustment);
   put_string("adj value:");
   put_hex(&cv_depth_adjustment, sizeof(cv_depth_adjustment));
   put_string("\r\n");

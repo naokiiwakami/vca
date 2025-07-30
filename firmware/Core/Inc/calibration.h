@@ -22,6 +22,7 @@ extern uint16_t offset_zero;
 extern float offset_denominator;
 
 extern int16_t cv_depth_adjustment;
+extern float cv_depth_denominator;
 
 #ifdef __cplusplus
 }
