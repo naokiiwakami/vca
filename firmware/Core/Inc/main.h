@@ -31,6 +31,9 @@ extern "C" {
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#ifdef DEBUG
+#include <stdio.h>
+#endif
 
 /* USER CODE END Includes */
 
@@ -56,6 +59,18 @@ typedef struct SwitchState {
   uint8_t debouncing;
   uint32_t change_time;
 } switch_state_t;
+
+#ifdef DEBUG
+extern char error_message[256];
+#define __FILENAME__ (__builtin_strrchr(__FILE__, '/') ? __builtin_strrchr(__FILE__, '/') + 1 : __FILE__)
+#define HandleError(format, ...) do {                                             \
+      snprintf(error_message, sizeof(error_message),                              \
+               "[%s:%d] " format "\r\n", __FILENAME__, __LINE__, ##__VA_ARGS__);  \
+      Error_Handler();                                                            \
+    } while (0)
+#else
+#define HandleError(...) Error_Handler()
+#endif
 
 /* USER CODE END ET */
 
@@ -105,6 +120,13 @@ void Error_Handler(void);
 #define USER_SW_GPIO_Port GPIOC
 
 /* USER CODE BEGIN Private defines */
+#define ADC_INDEX_CV_DEPTH 0
+#define ADC_INDEX_CV_OFFSET 1
+#define ADC_INDEX_CV_1 2
+#define ADC_INDEX_CV_2 3
+
+#define DAC_INDEX_CV_DEPTH 0
+#define DAC_INDEX_CV_OFFSET 1
 
 /* USER CODE END Private defines */
 

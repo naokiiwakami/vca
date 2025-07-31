@@ -33,22 +33,6 @@
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
-
-/* USER CODE END PTD */
-
-/* Private define ------------------------------------------------------------*/
-/* USER CODE BEGIN PD */
-uint16_t adc_value;
-uint8_t adc_channel_index = 0;
-const uint32_t adc_channels[] = {
-  ADC_CHANNEL_0, // PA0
-  ADC_CHANNEL_1, // PA1
-  ADC_CHANNEL_2, // PA2
-  ADC_CHANNEL_3  // PA3
-};
-
-uint16_t adc_results[4];  // Stores the 4 channel readings
-
 switch_state_t user_sw_state = {
     .current_status = 0,
     .prev_status = 0,
@@ -56,7 +40,10 @@ switch_state_t user_sw_state = {
     .change_time = 0,
 };
 
-uint8_t calibrating = 0;
+/* USER CODE END PTD */
+
+/* Private define ------------------------------------------------------------*/
+/* USER CODE BEGIN PD */
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -77,7 +64,22 @@ TIM_HandleTypeDef htim14;
 UART_HandleTypeDef huart1;
 
 /* USER CODE BEGIN PV */
+uint16_t adc_value;
+uint8_t adc_channel_index = 0;
+const uint32_t adc_channels[] = {
+  ADC_CHANNEL_0, // PA0
+  ADC_CHANNEL_1, // PA1
+  ADC_CHANNEL_2, // PA2
+  ADC_CHANNEL_3  // PA3
+};
 
+uint16_t adc_results[4];  // Stores the 4 channel readings
+
+uint8_t calibrating = 0;
+
+#ifdef DEBUG
+char error_message[256];
+#endif
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -158,7 +160,11 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
+#ifdef DEBUG
+  error_message[0] = 0;
+#endif
   ClearTasks();
+
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -769,6 +775,9 @@ void Error_Handler(void)
   /* User can add his own implementation to report the HAL error return state */
   __disable_irq();
   put_string("An error encountered!!\r\n");
+#ifdef DEBUG
+  put_string(error_message);
+#endif
   while (1)
   {
   }

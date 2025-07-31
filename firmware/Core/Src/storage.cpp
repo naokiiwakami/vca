@@ -6,6 +6,7 @@
  */
 
 #include <string.h>
+#include <inttypes.h>
 
 #include <algorithm>
 
@@ -31,6 +32,20 @@ inline uint16_t FlashRead16(uint32_t address) {
 
 inline uint8_t FlashRead8(uint32_t address) {
   return *(__IO uint8_t*) (address);
+}
+
+inline void UnlockFlash() {
+  HAL_StatusTypeDef status;
+  if ((status = HAL_FLASH_Unlock()) != HAL_OK) {
+    HandleError("Failed to unlock flash; status=%d", status);
+  }
+}
+
+inline void LockFlash() {
+  HAL_StatusTypeDef status;
+  if ((status = HAL_FLASH_Lock()) != HAL_OK) {
+    HandleError("Failed to lock flash; status=%d", status);
+  }
 }
 
 union Buffer {
@@ -65,7 +80,7 @@ static uint64_t MergeValue(uint16_t address, T data, uint64_t original_row) {
   uint32_t offset = address % 8;
   // assert that the data should fit within the row
   if (offset + size > 8) {
-    Error_Handler();
+    HandleError("Data out of bounds; offset=%lx, size=%zu", offset, size);
   }
   T mask = ~0;
   uint64_t overlay = static_cast<uint64_t>(mask) << (offset * 8);
@@ -79,18 +94,17 @@ template<typename T>
 static void FlashWriteInt(uint16_t address, T data, uint64_t original_row) {
   uint64_t value = MergeValue(address, data, original_row);
   uint32_t row_address = storage.page_address + address / 8 * 8;
-  if (HAL_FLASH_Unlock()) {
-    Error_Handler();
+  UnlockFlash();
+  HAL_StatusTypeDef status;
+  if ((status = HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, row_address, value)) != HAL_OK) {
+    HandleError("Failed to program flash; status=%d, address=%lx, value=%" PRIx64, status,
+                row_address, value);
   }
-  if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, row_address, value) != HAL_OK) {
-    Error_Handler();
-  }
-  if (HAL_FLASH_Lock()) {
-    Error_Handler();
-  }
+  LockFlash();
 }
 
 static uint32_t SwitchPages() {
+  // switch pages
   uint32_t next_page;
   uint32_t next_page_address;
   if (storage.page == STORAGE_PAGE_0) {
@@ -106,13 +120,16 @@ static uint32_t SwitchPages() {
   storage.page = next_page;
   storage.page_address = next_page_address;
 
-  // clear next page
+  // clear the next page
+  UnlockFlash();
   FLASH_EraseInitTypeDef erase_init = { .TypeErase = FLASH_TYPEERASE_PAGES, .Page = next_page,
       .NbPages = 1, };
   uint32_t page_error;
-  if (HAL_FLASHEx_Erase(&erase_init, &page_error) != HAL_OK) {
-    Error_Handler();
+  HAL_StatusTypeDef status;
+  if ((status = HAL_FLASHEx_Erase(&erase_init, &page_error)) != HAL_OK) {
+    HandleError("Failed to erase flash page; status=%d, error=%lu", status, page_error);
   }
+  LockFlash();
 
   // initialize the next page
   FlashWriteInt(kMetadataOffset, next_seq, 0xffffffffffffffff);
@@ -122,55 +139,26 @@ static uint32_t SwitchPages() {
 
 template<typename T>
 static void PingPongWriteInt(uint16_t address, T data, uint64_t original_row) {
-  // update the page
-  /*
-   uint32_t next_page;
-   uint32_t next_page_address;
-   if (storage.page == STORAGE_PAGE_0) {
-   next_page = STORAGE_PAGE_1;
-   next_page_address = STORAGE_PAGE_1_ADDR;
-   } else {
-   next_page = STORAGE_PAGE_0;
-   next_page_address = STORAGE_PAGE_0_ADDR;
-   }
-   uint32_t prev_page_address = storage.page_address;
-   uint16_t next_seq =
-   storage.page_sequence_number == kLastSeqNumber ? 0 : storage.page_sequence_number + 1;
-   storage.page = next_page;
-   storage.page_address = next_page_address;
-
-   // clear next page
-   FLASH_EraseInitTypeDef erase_init = { .TypeErase = FLASH_TYPEERASE_PAGES, .Page = next_page,
-   .NbPages = 1, };
-   uint32_t page_error;
-   if (HAL_FLASHEx_Erase(&erase_init, &page_error) != HAL_OK) {
-   Error_Handler();
-   }
-
-   // initialize the page
-   FlashWriteInt(kMetadataOffset, next_seq, 0xffffffffffffffff);
-   */
+  // switch pages
   uint32_t prev_page_address = SwitchPages();
 
   // copy rows
   uint16_t target_row = address / 8 * 8;
-  if (HAL_FLASH_Unlock()) {
-    Error_Handler();
-  }
+  UnlockFlash();
+  HAL_StatusTypeDef status;
   for (uint16_t row = 0; row < FLASH_PAGE_SIZE - 8; row += 8) {
     uint64_t value = FlashRead64(prev_page_address + row);
     if (row == target_row) {
       value = MergeValue(address, data, value);
     }
     if (value != 0xffffffffffffffff
-        && HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, storage.page_address + row, value)
-            != HAL_OK) {
-      Error_Handler();
+        && (status = HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, storage.page_address + row,
+                                       value)) != HAL_OK) {
+      HandleError("Failed to copy a row; status=%d, prev_page_addr=%lx, next_page_addr=%lx, row=%u",
+                  status, prev_page_address, storage.page_address, row);
     }
   }
-  if (HAL_FLASH_Lock()) {
-    Error_Handler();
-  }
+  LockFlash();
 }
 
 static bool IsPage0(uint16_t seq0, uint16_t seq1) {
@@ -239,9 +227,10 @@ class StoreStream {
    */
   void Flush() {
     if (offset_ > 0) {
-      if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, storage_->page_address + row_,
-                            buffer_.u64) != HAL_OK) {
-        Error_Handler();
+      HAL_StatusTypeDef status;
+      if ((status = HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, storage_->page_address + row_,
+                                      buffer_.u64)) != HAL_OK) {
+        HandleError("Failed to flush data; status=%d", status);
       }
     }
   }
@@ -249,9 +238,10 @@ class StoreStream {
  private:
   void CheckOffset() {
     if (offset_ == 8) {
-      if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, storage_->page_address + row_,
-                            buffer_.u64) != HAL_OK) {
-        Error_Handler();
+      HAL_StatusTypeDef status;
+      if ((status = HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, storage_->page_address + row_,
+                                      buffer_.u64)) != HAL_OK) {
+        HandleError("Failed to flush data; status=%d", status);
       }
       row_ += 8;
       offset_ = 0;
@@ -311,9 +301,8 @@ uint8_t Load8(uint16_t address) {
 
 void SaveString(uint16_t address, const char *data, size_t max_length) {
   uint8_t length = static_cast<uint8_t>(std::min(strlen(data), max_length - 1));
-  if (HAL_FLASH_Unlock()) {
-    Error_Handler();
-  }
+  UnlockFlash();
+  HAL_StatusTypeDef status;
   if (AreRowsClean(address, static_cast<size_t>(length + 1))) {
     StoreStream ostream { address, &storage };
     ostream.PutData(&length, sizeof(length));
@@ -331,16 +320,15 @@ void SaveString(uint16_t address, const char *data, size_t max_length) {
       } else {
         uint64_t value = FlashRead64(prev_page_address + row);
         if (value != 0xffffffffffffffff
-            && HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, storage.page_address + row, value)
-                != HAL_OK) {
-          Error_Handler();
+            && (status = HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, storage.page_address + row,
+                                           value)) != HAL_OK) {
+          HandleError("Failed to store string; status=%d, src_addr=%lx, dst_addr=%lx, row=%u",
+                      status, prev_page_address, storage.page_address, row);
         }
       }
     }
   }
-  if (HAL_FLASH_Lock()) {
-    Error_Handler();
-  }
+  LockFlash();
 }
 
 void LoadString(uint16_t address, char *data, size_t max_length) {
