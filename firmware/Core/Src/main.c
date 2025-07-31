@@ -28,6 +28,7 @@
 #include "tasks.h"
 #include "analog3_internal.h"
 #include "peripherals.h"
+#include "storage.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -97,7 +98,7 @@ static void MX_FLASH_Init(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
-void InitDac()
+void InitializeDac()
 {
   uint8_t data[3];
   uint8_t command = 0b010; // write volatile memory
@@ -187,8 +188,9 @@ int main(void)
   MX_TIM14_Init();
   MX_FLASH_Init();
   /* USER CODE BEGIN 2 */
+  InitializeStorage();
   LoadCalibrationValues();
-  InitDac();
+  InitializeDac();
 
   HAL_TIM_PWM_Start(&htim14, TIM_CHANNEL_1);
   HAL_ADCEx_Calibration_Start(&hadc1);

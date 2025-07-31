@@ -14,9 +14,10 @@
 #include "addresses.h"
 #include "config.h"
 #include "peripherals.h"
+#include "storage.h"
 
-uint16_t offset_center_position = 0x8000;
-int16_t offset_adjustment = 0;
+uint16_t offset_center_position;
+int16_t offset_adjustment;
 uint16_t offset_zero;
 float offset_denominator;
 
@@ -30,9 +31,22 @@ enum Calibration {
 };
 
 void LoadCalibrationValues() {
-  offset_zero = offset_center_position;
+  offset_center_position = Load16(ADDR_OFFSET_CENTER_POS);
+  if (offset_center_position == 0xffff) {
+    offset_center_position = 0x8000;
+  }
+  offset_adjustment = Load16(ADDR_OFFSET_ADJ);
+  if (offset_adjustment == -1) {
+    offset_adjustment = 0;
+  }
+  offset_zero = offset_center_position + offset_adjustment;
   offset_denominator = 1.0 / (65535 - offset_center_position);
-  cv_depth_denominator = 1.0 / 65535.0;
+
+  cv_depth_adjustment = Load16(ADDR_CV_DEPTH_ADJ);
+  if (cv_depth_adjustment == -1) {
+    cv_depth_adjustment = 0;
+  }
+  cv_depth_denominator = 1.0 / (65535.0 - cv_depth_adjustment);
 }
 
 static Calibration SelectCalibration() {
@@ -119,10 +133,12 @@ static void CalibrateCvDepth() {
   int32_t zero_point_2 = FindZeroPoint(DAC_INDEX_CV_DEPTH, ADC_INDEX_CV_2);
 
   cv_depth_adjustment = std::min(zero_point_1, zero_point_2);
-  cv_depth_denominator = 1.0 / (65535 - cv_depth_adjustment);
+  cv_depth_denominator = 1.0 / (65535.0 - cv_depth_adjustment);
   put_string("adj value:");
   put_hex(&cv_depth_adjustment, sizeof(cv_depth_adjustment));
   put_string("\r\n");
+
+  Save16(ADDR_CV_DEPTH_ADJ, cv_depth_adjustment);
 
   HAL_GPIO_WritePin(CV_IND_RED_GPIO_Port, CV_IND_RED_Pin, GPIO_PIN_RESET);
 }
@@ -151,6 +167,10 @@ static void CalibrateOffset() {
   put_hex(&offset_adjustment, sizeof(offset_adjustment));
   put_string("\r\n");
   // FlashWrite(ADDR_OFFSET_ADJ, &offset_adjustment, sizeof(offset_adjustment));
+
+  // pack the values and save
+  uint32_t save_data = offset_center_position + (offset_adjustment << 16);
+  Save32(ADDR_OFFSET_CENTER_POS, save_data);
 
   HAL_GPIO_WritePin(OFFSET_IND_RED_GPIO_Port, OFFSET_IND_RED_Pin, GPIO_PIN_RESET);
 }

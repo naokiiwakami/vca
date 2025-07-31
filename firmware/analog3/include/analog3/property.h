@@ -42,8 +42,8 @@ struct Property {
   uint8_t value_type;  // value type
   bool write_protected;  // indicates if the value is write-protected
   void *data;
-  // function to commit stream data
-  void (*commit)(Property*, uint8_t *data, uint8_t len);
+  // function to incorporate data
+  void (*incorporate)(Property*, const void *data, uint8_t len);
   // address to persist configuration data, 0xffff for a constant value
   uint32_t save_addr;
 
@@ -53,18 +53,18 @@ struct Property {
       value_type(value_type),
       write_protected(true),
       data(const_cast<void*>(data)),
-      commit(nullptr),
-      save_addr(0xffffffff) {
+      incorporate(nullptr),
+      save_addr(0xffff) {
   }
 
-  Property(uint8_t id, uint8_t value_type, void *data, void (*commit)(Property*, uint8_t*, uint8_t),
-           uint32_t save_addr)
+  Property(uint8_t id, uint8_t value_type, void *data, void (*incorporate)(Property*, const void*, uint8_t),
+           uint16_t save_addr)
       :
       id(id),
       value_type(value_type),
       write_protected(false),
       data(data),
-      commit(commit),
+      incorporate(incorporate),
       save_addr(save_addr) {
   }
 };

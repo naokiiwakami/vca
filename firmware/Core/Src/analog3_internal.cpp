@@ -21,27 +21,36 @@
 #include "analog3_internal.h"
 #include "config.h"
 #include "peripherals.h"
+#include "storage.h"
 #include "tasks.h"
 
 static analog3::Analog3 *a3 = nullptr;
 
-static void CommitString(analog3::Property *prop, uint8_t *data, uint8_t len) {
+static void IncorporateString(analog3::Property *prop, const void *data, uint8_t len) {
   size_t data_len = std::min(static_cast<size_t>(len),
                              static_cast<size_t>(A3_MAX_CONFIG_DATA_LENGTH) - 1);
   auto dest = static_cast<std::string*>(prop->data);
-  dest->assign(reinterpret_cast<char*>(data), data_len);
+  dest->assign(static_cast<const char*>(data), data_len);
   if (prop->save_addr == ADDR_UNSET) {
     return;
   }
-  FlashWriteString(prop->save_addr, dest->c_str(), A3_MAX_CONFIG_DATA_LENGTH);
+  SaveString(prop->save_addr, dest->c_str(), A3_MAX_CONFIG_DATA_LENGTH);
 }
 
-static void CommitInteger(analog3::Property *prop, uint8_t *data, uint8_t len) {
+static void IncorporateU8(analog3::Property *prop, const void *data, uint8_t len) {
   memcpy(prop->data, data, len);
   if (prop->save_addr == ADDR_UNSET) {
     return;
   }
-  FlashWrite(prop->save_addr, data, len);
+  Save8(prop->save_addr, *static_cast<const uint8_t*>(data));
+}
+
+static void IncorporateU16(analog3::Property *prop, const void *data, uint8_t len) {
+  memcpy(prop->data, data, len);
+  if (prop->save_addr == ADDR_UNSET) {
+    return;
+  }
+  Save16(prop->save_addr, *static_cast<const uint16_t*>(data));
 }
 
 class Stm32CanTxMessage : public analog3::CanTxMessage {
@@ -214,7 +223,7 @@ class Stm32Controller : public analog3::HwController {
  * Check stored
  */
 uint32_t SetUpModuleUid() {
-  uint32_t uid = FlashRead32(ADDR_MODULE_UID);
+  uint32_t uid = Load32(ADDR_MODULE_UID);
   put_string("stored UID:");
   put_hex(&uid, sizeof(uid));
   put_string("\r\n");
@@ -225,7 +234,7 @@ uint32_t SetUpModuleUid() {
     adc_change_channel(ADC_CHANNEL_0);
     srandom(temperature);
     uid = random() & 0x1fffffff;
-    FlashWrite32(ADDR_MODULE_UID, uid);
+    Save32(ADDR_MODULE_UID, uid);
   }
   return uid;
 }
@@ -239,19 +248,19 @@ void InitAnalog3() {
 
   properties->push_back({ A3_PROP_MODULE_TYPE, A3_TYPE_MODULE_TYPE, &a3->GetModuleType() });
 
-  properties->push_back({ A3_PROP_MODULE_NAME, A3_TYPE_MODULE_NAME, a3->GetNameMut(), CommitString,
-      ADDR_MODULE_UID });
+  properties->push_back({ A3_PROP_MODULE_NAME, A3_TYPE_MODULE_NAME, a3->GetNameMut(),
+      IncorporateString, ADDR_MODULE_UID });
 
-  properties->push_back({ PROP_CURRENT_PROFILE, A3_U8, &current_profile, CommitInteger,
+  properties->push_back({ PROP_CURRENT_PROFILE, A3_U8, &current_profile, IncorporateU8,
       ADDR_UNSET });
 
   properties->push_back({ PROP_MAX_PROFILES, A3_U8, &max_profiles });
 
   properties->push_back({ PROP_NUM_VOICES, A3_U8, &num_voices });
 
-  properties->push_back({ PROP_CV_DEPTH, A3_U16, &cv_depth, CommitInteger, ADDR_UNSET });
+  properties->push_back({ PROP_CV_DEPTH, A3_U16, &cv_depth, IncorporateU16, ADDR_UNSET });
 
-  properties->push_back({ PROP_CV_OFFSET, A3_U16, &cv_offset, CommitInteger, ADDR_UNSET });
+  properties->push_back({ PROP_CV_OFFSET, A3_U16, &cv_offset, IncorporateU16, ADDR_UNSET });
 }
 
 void SignIn() {

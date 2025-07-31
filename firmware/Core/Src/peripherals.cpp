@@ -67,6 +67,7 @@ void UpdateDac(uint16_t index, uint16_t value)
   }
 }
 
+#if 0
 void FlashWrite32(uint32_t address, uint32_t data)
 {
   uint32_t offset = address % 8;
@@ -159,3 +160,4 @@ void FlashWriteString(uint32_t address, const char *text, size_t max_length)
     Error_Handler();
   }
 }
+#endif

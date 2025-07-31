@@ -31,6 +31,7 @@ extern void UpdateDac(uint16_t index, uint16_t value);
 extern void put_string(const char* message);
 extern void put_hex(const void *data, size_t size);
 
+/*
 #define FlashRead64(address) *(__IO uint64_t *)(address)
 #define FlashRead32(address) *(__IO uint32_t *)(address)
 #define FlashRead16(address) *(__IO uint16_t *)(address)
@@ -38,6 +39,7 @@ extern void put_hex(const void *data, size_t size);
 extern void FlashWrite32(uint32_t address, uint32_t value);
 extern void FlashWrite(uint32_t address, const void *data, size_t size);
 extern void FlashWriteString(uint32_t address, const char *text, size_t max_length);
+*/
 
 #ifdef __cplusplus
 }
