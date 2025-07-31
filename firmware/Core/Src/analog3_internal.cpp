@@ -241,7 +241,13 @@ uint32_t SetUpModuleUid() {
 
 void InitAnalog3() {
   uint32_t uid = SetUpModuleUid();
-  a3 = new analog3::Analog3(uid, MODULE_TYPE_AMPS, "amps", new Stm32Controller());
+  char module_name[A3_MAX_CONFIG_DATA_LENGTH];
+  LoadString(ADDR_MODULE_NAME, module_name, sizeof(module_name));
+  if (module_name[0] == 0) {
+    strcpy(module_name, "amps");
+    SaveString(ADDR_MODULE_NAME, module_name, A3_MAX_CONFIG_DATA_LENGTH);
+  }
+  a3 = new analog3::Analog3(uid, MODULE_TYPE_AMPS, module_name, new Stm32Controller());
   auto properties = a3->GetPropertiesMut();
 
   properties->push_back({ A3_PROP_MODULE_UID, A3_TYPE_MODULE_UID, &a3->GetUid() });

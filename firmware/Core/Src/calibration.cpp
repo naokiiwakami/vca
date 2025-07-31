@@ -107,7 +107,7 @@ static int32_t FindZeroPoint(uint16_t dac_index, uint16_t reading_index) {
   int32_t right = 0xffff;
   put_string("start searching\r\n");
 
-  do {
+  while (right - left > 0) {
     int32_t current = (left + right) / 2;
     UpdateDac(dac_index, current);
     HAL_Delay(10);
@@ -122,7 +122,7 @@ static int32_t FindZeroPoint(uint16_t dac_index, uint16_t reading_index) {
     } else {
       right = current;
     }
-  } while (right - left > 0);
+  }
 
   return left;
 }
@@ -156,7 +156,6 @@ static void CalibrateOffset() {
   put_string("pot center adj:");
   put_hex(&pot_center_adjustment, sizeof(pot_center_adjustment));
   put_string("\r\n");
-  // FlashWrite(ADDR_OFFSET_POT_ADJ, &pot_center_adjustment, sizeof(pot_center_adjustment));
 
   int32_t zero_point_1 = FindZeroPoint(DAC_INDEX_CV_OFFSET, ADC_INDEX_CV_1);
   int32_t zero_point_2 = FindZeroPoint(DAC_INDEX_CV_OFFSET, ADC_INDEX_CV_2);
@@ -166,7 +165,6 @@ static void CalibrateOffset() {
   put_string("adj value:");
   put_hex(&offset_adjustment, sizeof(offset_adjustment));
   put_string("\r\n");
-  // FlashWrite(ADDR_OFFSET_ADJ, &offset_adjustment, sizeof(offset_adjustment));
 
   // pack the values and save
   uint32_t save_data = offset_center_position + (offset_adjustment << 16);

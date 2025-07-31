@@ -20,7 +20,7 @@
 
 #define ADDR_MODULE_UID 0x8
 #define ADDR_MODULE_NAME 0x10
-#define ADDR_PROFILE 0x80
+#define ADDR_PROFILE 0x50
 
 #define ADDR_UNSET 0xffff
 
