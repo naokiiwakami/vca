@@ -354,4 +354,5 @@ void LoadString(uint16_t address, char *data, size_t max_length) {
     address += 8;
     offset = 0;
   }
+  data[pos] = 0;
 }

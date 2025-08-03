@@ -8,6 +8,10 @@
 #include <malloc.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef DEBUG
+#include <stdio.h>
+#include <stdarg.h>
+#endif
 
 #include <algorithm>
 #include <string>
@@ -199,6 +203,17 @@ class Stm32Controller : public analog3::HwController {
     }
   }
 
+#ifdef DEBUG
+  void DebugPrint(const char *fmt, ...) const {
+    va_list args;
+    va_start(args, fmt);
+    char buf[128];
+    vsnprintf(buf, sizeof(buf), fmt, args);
+    va_end(args);
+    put_string(buf);
+  }
+#endif
+
  private:
   static void BlinkIndicator(void *arg) {
     auto state = static_cast<BlinkState*>(arg);
@@ -276,7 +291,6 @@ void SignIn() {
 
 static void consume_can_rx_message(void *arg) {
   auto new_message = static_cast<Stm32CanRxMessage*>(arg);
-  HAL_Delay(100);
   a3->HandleRxMessage(new_message);
   delete new_message;
 }

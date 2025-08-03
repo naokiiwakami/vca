@@ -63,6 +63,14 @@ class HwController {
   virtual void SetBlueIndicator() const = 0;
   virtual void ResetBlueIndicator() const = 0;
   virtual void BlinkBlueIndicator(uint32_t times, uint32_t interval) const = 0;
+
+#ifdef DEBUG
+  virtual void DebugPrint(const char *fmt, ...) const = 0;
+#else
+  inline void DebugPrint(const char *fmt, ...) {
+    // do nothing hoping optimizer removes this method call
+  }
+#endif
 };
 
 /**

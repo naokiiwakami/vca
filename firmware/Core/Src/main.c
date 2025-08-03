@@ -690,16 +690,22 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 {
   if ((RxFifo0ITs & FDCAN_IT_RX_FIFO0_NEW_MESSAGE) != 0)
   {
-    FDCAN_RxHeaderTypeDef *RxHeader = (FDCAN_RxHeaderTypeDef *)malloc(sizeof(*RxHeader));
-    uint8_t *RxData = (uint8_t *)malloc(8);
-
-    if (HAL_FDCAN_GetRxMessage(hfdcan, FDCAN_RX_FIFO0, RxHeader, RxData) != HAL_OK)
-    {
-      Error_Handler();
+    while (1) {
+      hfdcan->ErrorCode = 0;
+      FDCAN_RxHeaderTypeDef *RxHeader = (FDCAN_RxHeaderTypeDef *)malloc(sizeof(*RxHeader));
+      uint8_t *RxData = (uint8_t *)malloc(8);
+      if (HAL_FDCAN_GetRxMessage(hfdcan, FDCAN_RX_FIFO0, RxHeader, RxData) == HAL_OK) {
+        HandleCanRxMessage(RxHeader, RxData);
+      } else {
+        free(RxHeader);
+        free(RxData);
+        if (hfdcan->ErrorCode & HAL_FDCAN_ERROR_FIFO_EMPTY) {
+          // FIFO exhausted
+          break;
+        }
+        HandleError("Failed to receive CAN message; error=%lu", hfdcan->ErrorCode);
+      }
     }
-
-    // Process received data (example: blink LED, print via UART, etc.)
-    HandleCanRxMessage(RxHeader, RxData);
   }
 }
 
