@@ -75,7 +75,7 @@ const uint32_t adc_channels[] = {
 
 uint16_t adc_results[4];  // Stores the 4 channel readings
 
-uint8_t calibrating = 0;
+uint8_t calibrating = 1;
 
 #ifdef DEBUG
 char error_message[256];
@@ -115,20 +115,11 @@ void InitializeDac()
   HAL_I2C_Master_Transmit(&hi2c1, address << 1, data, 3, 1000);
   // DAC 1
   address = 0b1100001; // MCP4726A1
-  data[1] = 0x80;
   HAL_I2C_Master_Transmit(&hi2c1, address << 1, data, 3, 1000);
 }
 
 void HandleSwitchPressed()
 {
-  while (HAL_GPIO_ReadPin(USER_SW_GPIO_Port, USER_SW_Pin) == 0) {
-    uint32_t now = HAL_GetTick();
-    if (now - user_sw_state.change_time > 2000) {
-      calibrating = 1;
-      Calibrate();
-      calibrating = 0;
-    }
-  }
 }
 
 void ManageUserSw()
@@ -209,6 +200,11 @@ int main(void)
   HAL_Delay(20);
 
   HAL_TIM_Base_Start_IT(&htim1);
+
+  if (HAL_GPIO_ReadPin(USER_SW_GPIO_Port, USER_SW_Pin) == 0) {
+    Calibrate();
+  }
+  calibrating = 0;
 
   // The module is ready to run. Signing into the A3 network.
   SignIn();
@@ -375,9 +371,9 @@ static void MX_FDCAN1_Init(void)
   HAL_FDCAN_ActivateNotification(&hfdcan1, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0);
 
   // Enable the transceiver
-  HAL_GPIO_WritePin(CAN_STB_GPIO_Port, CAN_STB_Pin, RESET);
+  HAL_GPIO_WritePin(CAN_STB_GPIO_Port, CAN_STB_Pin, GPIO_PIN_RESET);
   // CAN_STB pin is input initially, switch it to output
-  CAN_STB_GPIO_Port->MODER &= ~(CAN_STB_Pin * CAN_STB_Pin + 1);
+  CAN_STB_GPIO_Port->MODER &= ~((CAN_STB_Pin * CAN_STB_Pin) << 1);
   CAN_STB_GPIO_Port->MODER |= CAN_STB_Pin * CAN_STB_Pin;
   /* USER CODE END FDCAN1_Init 2 */
 
@@ -688,7 +684,7 @@ static void MX_GPIO_Init(void)
 
   /*Configure GPIO pin : CAN_STB_Pin */
   GPIO_InitStruct.Pin = CAN_STB_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(CAN_STB_GPIO_Port, &GPIO_InitStruct);
 

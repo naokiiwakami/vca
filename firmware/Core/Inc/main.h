@@ -68,8 +68,15 @@ extern char error_message[256];
                "[%s:%d] " format "\r\n", __FILENAME__, __LINE__, ##__VA_ARGS__);  \
       Error_Handler();                                                            \
     } while (0)
+#define DEBUG_PRINT(format, ...) do {                                             \
+      char __debug_buf[128];                                                      \
+      snprintf(__debug_buf, sizeof(__debug_buf),                                  \
+               "[%s:%d] " format "\r\n", __FILENAME__, __LINE__, ##__VA_ARGS__);  \
+      put_string(__debug_buf);                                                    \
+    } while (0)
 #else
 #define HandleError(...) Error_Handler()
+#define DEBUG_PRINT(format, ...)
 #endif
 
 /* USER CODE END ET */

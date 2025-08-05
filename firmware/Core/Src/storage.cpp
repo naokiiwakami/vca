@@ -275,6 +275,14 @@ void InitializeStorage() {
   }
 }
 
+void Save64(uint16_t address, uint64_t data) {
+  SaveInt(address, data);
+}
+
+uint64_t Load64(uint16_t address) {
+  return FlashRead64(storage.page_address + address);
+}
+
 void Save32(uint16_t address, uint32_t data) {
   SaveInt(address, data);
 }

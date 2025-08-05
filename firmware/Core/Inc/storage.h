@@ -24,6 +24,9 @@ extern "C" {
 /* Exported functions prototypes ---------------------------------------------*/
 extern void InitializeStorage();
 
+extern void Save64(uint16_t address, uint64_t data);
+extern uint64_t Load64(uint16_t address);
+
 extern void Save32(uint16_t address, uint32_t data);
 extern uint32_t Load32(uint16_t address);
 
