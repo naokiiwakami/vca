@@ -373,6 +373,12 @@ static void MX_FDCAN1_Init(void)
 
   // Activate reception notification
   HAL_FDCAN_ActivateNotification(&hfdcan1, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0);
+
+  // Enable the transceiver
+  HAL_GPIO_WritePin(CAN_STB_GPIO_Port, CAN_STB_Pin, RESET);
+  // CAN_STB pin is input initially, switch it to output
+  CAN_STB_GPIO_Port->MODER &= ~(CAN_STB_Pin * CAN_STB_Pin + 1);
+  CAN_STB_GPIO_Port->MODER |= CAN_STB_Pin * CAN_STB_Pin;
   /* USER CODE END FDCAN1_Init 2 */
 
 }
@@ -655,13 +661,13 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, CV_IND_RED_Pin|CV_IND_GREEN_Pin|OFFSET_IND_RED_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOA, CV_IND_RED_Pin|CV_IND_GREEN_Pin|OFFSET_IND_RED_Pin|CALIB_CV_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOB, OFFSET_IND_GREEN_Pin|A3_IND_RED_Pin|A3_IND_BLUE_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pins : CV_IND_RED_Pin CV_IND_GREEN_Pin OFFSET_IND_RED_Pin */
-  GPIO_InitStruct.Pin = CV_IND_RED_Pin|CV_IND_GREEN_Pin|OFFSET_IND_RED_Pin;
+  /*Configure GPIO pins : CV_IND_RED_Pin CV_IND_GREEN_Pin OFFSET_IND_RED_Pin CALIB_CV_Pin */
+  GPIO_InitStruct.Pin = CV_IND_RED_Pin|CV_IND_GREEN_Pin|OFFSET_IND_RED_Pin|CALIB_CV_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
@@ -679,6 +685,12 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(USER_SW_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : CAN_STB_Pin */
+  GPIO_InitStruct.Pin = CAN_STB_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(CAN_STB_GPIO_Port, &GPIO_InitStruct);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 

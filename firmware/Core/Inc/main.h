@@ -118,6 +118,10 @@ void Error_Handler(void);
 #define A3_IND_BLUE_GPIO_Port GPIOB
 #define USER_SW_Pin GPIO_PIN_6
 #define USER_SW_GPIO_Port GPIOC
+#define CALIB_CV_Pin GPIO_PIN_10
+#define CALIB_CV_GPIO_Port GPIOA
+#define CAN_STB_Pin GPIO_PIN_4
+#define CAN_STB_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 #define ADC_INDEX_CV_DEPTH 0
