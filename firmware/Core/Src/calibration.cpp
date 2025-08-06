@@ -65,20 +65,21 @@ static int32_t FindZeroPoint(uint16_t dac_index, uint16_t reading_index) {
   int32_t right = 0xffff;
   put_string("start searching\r\n");
 
-  while (right - left > 0) {
+  uint16_t reading;
+  while (left <= right) {
     int32_t current = (left + right) / 2;
     UpdateDac(dac_index, current);
     HAL_Delay(10);
-    uint16_t reading = adc_results[reading_index];
+    reading = adc_results[reading_index];
     DEBUG_PRINT("%08lx %08lx %08lx %04x", left, current, right, reading);
     if (reading == 0) {
-      left = current;
+      left = current + 1;
     } else {
-      right = current;
+      right = current - 1;
     }
   }
 
-  return left;
+  return reading > 0 ? right - 1 : right;
 }
 
 /**
