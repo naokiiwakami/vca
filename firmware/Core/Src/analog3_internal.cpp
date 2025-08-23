@@ -5,7 +5,6 @@
  *      Author: naoki
  */
 
-#include <malloc.h>
 #include <stdlib.h>
 #include <string.h>
 #ifdef DEBUG
@@ -63,18 +62,8 @@ class Stm32CanTxMessage : public analog3::CanTxMessage {
   uint8_t tx_data_[8];
 
  public:
-  Stm32CanTxMessage()
-      :
-      tx_data_ { 0 } {
-    tx_header_.Identifier = 0x0;
-    tx_header_.IdType = FDCAN_STANDARD_ID;
-    tx_header_.TxFrameType = FDCAN_DATA_FRAME;
-    tx_header_.DataLength = FDCAN_DLC_BYTES_0;
-    tx_header_.ErrorStateIndicator = FDCAN_ESI_ACTIVE;
-    tx_header_.BitRateSwitch = FDCAN_BRS_OFF;
-    tx_header_.FDFormat = FDCAN_CLASSIC_CAN;
-    tx_header_.TxEventFifoControl = FDCAN_NO_TX_EVENTS;
-    tx_header_.MessageMarker = 0;
+  Stm32CanTxMessage() {
+    Initialize();
   }
 
   ~Stm32CanTxMessage() = default;
@@ -108,6 +97,18 @@ class Stm32CanTxMessage : public analog3::CanTxMessage {
       Error_Handler();
     }
   }
+
+  void Initialize() {
+    tx_header_.Identifier = 0x0;
+    tx_header_.IdType = FDCAN_STANDARD_ID;
+    tx_header_.TxFrameType = FDCAN_DATA_FRAME;
+    tx_header_.DataLength = FDCAN_DLC_BYTES_0;
+    tx_header_.ErrorStateIndicator = FDCAN_ESI_ACTIVE;
+    tx_header_.BitRateSwitch = FDCAN_BRS_OFF;
+    tx_header_.FDFormat = FDCAN_CLASSIC_CAN;
+    tx_header_.TxEventFifoControl = FDCAN_NO_TX_EVENTS;
+    tx_header_.MessageMarker = 0;
+  }
 };
 
 class Stm32CanRxMessage : public analog3::CanRxMessage {
@@ -122,10 +123,7 @@ class Stm32CanRxMessage : public analog3::CanRxMessage {
       rx_data_(rx_data) {
   }
 
-  ~Stm32CanRxMessage() {
-    free(rx_header_);
-    free(rx_data_);
-  }
+  ~Stm32CanRxMessage() = default;
 
   bool IsExtended() const {
     return rx_header_->IdType == FDCAN_EXTENDED_ID;
@@ -166,11 +164,32 @@ struct BlinkState {
 };
 
 class Stm32Controller : public analog3::HwController {
+ private:
+  Stm32CanTxMessage message_instances_[16];
+  Stm32CanTxMessage *message_pool_[16];
+  uint32_t pos_;
  public:
+  Stm32Controller() {
+    for (uint32_t i = 0; i < 16; ++i) {
+      message_pool_[i] = &message_instances_[i];
+      pos_ = 16;
+    }
+  }
+
   ~Stm32Controller() = default;
 
   analog3::CanTxMessage* CreateTxMessage() {
-    return new Stm32CanTxMessage();
+    if (pos_ == 0) {
+      // TODO: yield
+      return nullptr;
+    }
+    auto instance = message_pool_[--pos_];
+    instance->Initialize();
+    return instance;
+  }
+
+  void DeleteTxMessage(analog3::CanTxMessage *message) {
+    message_pool_[pos_++] = reinterpret_cast<Stm32CanTxMessage*>(message);
   }
 
   void SetRedIndicator() const {
@@ -289,15 +308,7 @@ void SignIn() {
   a3->SignIn();
 }
 
-static void consume_can_rx_message(void *arg) {
-  auto new_message = static_cast<Stm32CanRxMessage*>(arg);
-  a3->HandleRxMessage(new_message);
-  delete new_message;
-}
-
 void HandleCanRxMessage(FDCAN_RxHeaderTypeDef *rx_header, uint8_t *rx_data) {
-  auto new_message = new Stm32CanRxMessage(rx_header, rx_data);
-  if (SubmitTask(consume_can_rx_message, new_message) != 0) {
-    delete new_message;
-  }
+  Stm32CanRxMessage new_message{rx_header, rx_data};
+  a3->HandleRxMessage(&new_message);
 }

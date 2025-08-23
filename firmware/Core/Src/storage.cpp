@@ -97,6 +97,7 @@ static void FlashWriteInt(uint16_t address, T data, uint64_t original_row) {
   UnlockFlash();
   HAL_StatusTypeDef status;
   if ((status = HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, row_address, value)) != HAL_OK) {
+    HAL_FLASH_Lock();
     HandleError("Failed to program flash; status=%d, address=%lx, value=%" PRIx64, status,
                 row_address, value);
   }
@@ -127,6 +128,7 @@ static uint32_t SwitchPages() {
   uint32_t page_error;
   HAL_StatusTypeDef status;
   if ((status = HAL_FLASHEx_Erase(&erase_init, &page_error)) != HAL_OK) {
+    HAL_FLASH_Lock();
     HandleError("Failed to erase flash page; status=%d, error=%lu", status, page_error);
   }
   LockFlash();
@@ -154,7 +156,8 @@ static void PingPongWriteInt(uint16_t address, T data, uint64_t original_row) {
     if (value != 0xffffffffffffffff
         && (status = HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, storage.page_address + row,
                                        value)) != HAL_OK) {
-      HandleError("Failed to copy a row; status=%d, prev_page_addr=%lx, next_page_addr=%lx, row=%u",
+    HAL_FLASH_Lock();
+    HandleError("Failed to copy a row; status=%d, prev_page_addr=%lx, next_page_addr=%lx, row=%u",
                   status, prev_page_address, storage.page_address, row);
     }
   }
@@ -330,7 +333,8 @@ void SaveString(uint16_t address, const char *data, size_t max_length) {
         if (value != 0xffffffffffffffff
             && (status = HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, storage.page_address + row,
                                            value)) != HAL_OK) {
-          HandleError("Failed to store string; status=%d, src_addr=%lx, dst_addr=%lx, row=%u",
+        HAL_FLASH_Lock();
+        HandleError("Failed to store string; status=%d, src_addr=%lx, dst_addr=%lx, row=%u",
                       status, prev_page_address, storage.page_address, row);
         }
       }

@@ -21,7 +21,6 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include <malloc.h>
 #include <string.h>
 
 #include "calibration.h"
@@ -33,17 +32,15 @@
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
-switch_state_t user_sw_state = {
-    .current_status = 0,
-    .prev_status = 0,
-    .debouncing = 0,
-    .change_time = 0,
-};
-
+typedef struct _can_message {
+  FDCAN_RxHeaderTypeDef header;
+  uint8_t data[8];
+} can_message_t;
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+#define MESSAGE_QUEUE_SIZE 32
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -75,7 +72,19 @@ const uint32_t adc_channels[] = {
 
 uint16_t adc_results[4];  // Stores the 4 channel readings
 
+switch_state_t user_sw_state = {
+    .current_status = 0,
+    .prev_status = 0,
+    .debouncing = 0,
+    .change_time = 0,
+};
+
 uint8_t calibrating = 1;
+
+can_message_t message_queue[MESSAGE_QUEUE_SIZE];
+uint32_t q_head = 0;
+uint32_t q_tail = 0;
+uint8_t q_full = 0;
 
 #ifdef DEBUG
 char error_message[256];
@@ -217,6 +226,16 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    if (q_head != q_tail || q_full)
+    {
+      FDCAN_RxHeaderTypeDef *rx_header = &message_queue[q_tail].header;
+      uint8_t *rx_data = message_queue[q_tail].data;
+      HandleCanRxMessage(rx_header, rx_data);
+      __disable_irq();
+      q_tail = (q_tail + 1) % MESSAGE_QUEUE_SIZE;
+      q_full = 0;
+      __enable_irq();
+    }
     CheckForTask();
     ManageUserSw();
   }
@@ -391,8 +410,6 @@ static void MX_FLASH_Init(void)
 
   /* USER CODE END FLASH_Init 0 */
 
-  FLASH_OBProgramInitTypeDef pOBInit = {0};
-
   /* USER CODE BEGIN FLASH_Init 1 */
 
   /* USER CODE END FLASH_Init 1 */
@@ -400,33 +417,10 @@ static void MX_FLASH_Init(void)
   {
     Error_Handler();
   }
-
-  /* Option Bytes settings */
-
-  if (HAL_FLASH_OB_Unlock() != HAL_OK)
-  {
-    Error_Handler();
-  }
-  pOBInit.OptionType = OPTIONBYTE_USER;
-  pOBInit.USERType = OB_USER_BOR_EN|OB_USER_BOR_LEV;
-  pOBInit.USERConfig = OB_BOR_ENABLE|OB_BOR_LEVEL_RISING_3
-                              |OB_BOR_LEVEL_FALLING_3;
-  if (HAL_FLASHEx_OBProgram(&pOBInit) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  if (HAL_FLASH_OB_Lock() != HAL_OK)
-  {
-    Error_Handler();
-  }
   if (HAL_FLASH_Lock() != HAL_OK)
   {
     Error_Handler();
   }
-
-  /* Launch Option Bytes Loading */
-  /*HAL_FLASH_OB_Launch(); */
-
   /* USER CODE BEGIN FLASH_Init 2 */
 
   /* USER CODE END FLASH_Init 2 */
@@ -698,20 +692,35 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 {
   if ((RxFifo0ITs & FDCAN_IT_RX_FIFO0_NEW_MESSAGE) != 0)
   {
-    while (1) {
-      hfdcan->ErrorCode = 0;
-      FDCAN_RxHeaderTypeDef *RxHeader = (FDCAN_RxHeaderTypeDef *)malloc(sizeof(*RxHeader));
-      uint8_t *RxData = (uint8_t *)malloc(8);
-      if (HAL_FDCAN_GetRxMessage(hfdcan, FDCAN_RX_FIFO0, RxHeader, RxData) == HAL_OK) {
-        HandleCanRxMessage(RxHeader, RxData);
-      } else {
-        free(RxHeader);
-        free(RxData);
-        if (hfdcan->ErrorCode & HAL_FDCAN_ERROR_FIFO_EMPTY) {
+    FDCAN_RxHeaderTypeDef dummy_header;
+    uint8_t dummy_data[8];
+    while (1)
+    {
+      FDCAN_RxHeaderTypeDef *rx_header;
+      uint8_t *rx_data;
+      if (q_full)
+      {
+        rx_header = &dummy_header;
+        rx_data = dummy_data;
+      }
+      else
+      {
+        rx_header = &message_queue[q_head].header;
+        rx_data = message_queue[q_head].data;
+      }
+      hfdcan->ErrorCode = HAL_FDCAN_ERROR_NONE;
+      if (HAL_FDCAN_GetRxMessage(hfdcan, FDCAN_RX_FIFO0, rx_header, rx_data) != HAL_OK)
+      {
+        if ((hfdcan->ErrorCode & HAL_FDCAN_ERROR_FIFO_EMPTY) != 0) {
           // FIFO exhausted
           break;
         }
         HandleError("Failed to receive CAN message; error=%lu", hfdcan->ErrorCode);
+      }
+      else if (!q_full)
+      {
+        q_head = (q_head + 1) % MESSAGE_QUEUE_SIZE;
+        q_full = q_head == q_tail;
       }
     }
   }

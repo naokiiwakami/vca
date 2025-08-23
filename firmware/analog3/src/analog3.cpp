@@ -31,7 +31,7 @@ Analog3::~Analog3() {
 
 void Analog3::Transfer(CanTxMessage *message) {
   message->Transfer();
-  delete message;
+  hw_controller_->DeleteTxMessage(message);
 }
 
 void Analog3::SignIn() {
@@ -70,20 +70,29 @@ void Analog3::HandleMissionControlMessage(CanRxMessage *message) {
   uint8_t opcode = data[0];
 
   switch (opcode) {
-    case A3_MC_SIGN_IN: {
+    case A3_MC_SIGN_IN:
       if (id_ == A3_ID_UNASSIGNED) {
         SignIn();
+        hw_controller_->SetBlueIndicator();
+        hw_controller_->SetRedIndicator();
       } else {
         NotifyId();
       }
-    }
+      break;
     case A3_MC_ASSIGN_MODULE_ID: {
       uint32_t target_module = data[1] << 24 | data[2] << 16 | data[3] << 8 | data[4];
       if (target_module == uid_) {
         id_ = data[5] + A3_ID_IM_BASE;
+
+        auto message = hw_controller_->CreateTxMessage();
+        message->SetId(id_);
+        message->GetDataMut()[0] = A3_IM_ID_ASSIGN_ACK;
+        message->SetDlc(1);
+        Transfer(message);
+
+        hw_controller_->SetBlueIndicator();
+        hw_controller_->ResetRedIndicator();
       }
-      hw_controller_->SetBlueIndicator();
-      hw_controller_->ResetRedIndicator();
       break;
     }
     default: {
@@ -104,7 +113,7 @@ void Analog3::ProcessMissionControlCommand(uint8_t opcode, const uint8_t *data, 
       message->SetDlc(1);
       Transfer(message);
       if (dlc >= 3 && data[2]) {
-        hw_controller_->BlinkBlueIndicator(5, 70);
+        hw_controller_->BlinkBlueIndicator(3, 70);
       }
       break;
     }

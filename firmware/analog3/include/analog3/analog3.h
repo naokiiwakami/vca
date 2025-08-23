@@ -57,6 +57,7 @@ class HwController {
   virtual ~HwController() = default;
 
   virtual CanTxMessage* CreateTxMessage() = 0;
+  virtual void DeleteTxMessage(CanTxMessage *message) = 0;
   virtual void SetRedIndicator() const = 0;
   virtual void ResetRedIndicator() const = 0;
   virtual void BlinkRedIndicator(uint32_t times, uint32_t interval) const = 0;
