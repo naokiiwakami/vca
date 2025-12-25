@@ -12,7 +12,7 @@
 extern "C" {
 #endif
 
-extern void InitAnalog3();
+extern void InitializeAnalog3();
 extern void SignIn();
 extern void HandleCanRxMessage(FDCAN_RxHeaderTypeDef *rx_header, uint8_t *rx_data);
 

@@ -72,7 +72,7 @@ const uint32_t adc_channels[] = {
 
 uint16_t adc_results[4];  // Stores the 4 channel readings
 
-switch_state_t user_sw_state = {
+switch_state_t gate_src_sw_state = {
     .current_status = 0,
     .prev_status = 0,
     .debouncing = 0,
@@ -134,21 +134,21 @@ void HandleSwitchPressed()
 void ManageUserSw()
 {
   uint32_t now = HAL_GetTick();
-  if (user_sw_state.debouncing) {
-    if (now >= user_sw_state.change_time + 20) {
-      user_sw_state.debouncing = 0;
+  if (gate_src_sw_state.debouncing) {
+    if (now >= gate_src_sw_state.change_time + 20) {
+      gate_src_sw_state.debouncing = 0;
     }
     return;
   }
-  user_sw_state.current_status = HAL_GPIO_ReadPin(USER_SW_GPIO_Port, USER_SW_Pin) == 0;
-  if (user_sw_state.current_status != user_sw_state.prev_status) {
-    user_sw_state.debouncing = 1;
-    user_sw_state.change_time = now;
+  gate_src_sw_state.current_status = HAL_GPIO_ReadPin(USER_SW_GPIO_Port, USER_SW_Pin) == 0;
+  if (gate_src_sw_state.current_status != gate_src_sw_state.prev_status) {
+    gate_src_sw_state.debouncing = 1;
+    gate_src_sw_state.change_time = now;
   }
-  if (user_sw_state.current_status) {
+  if (gate_src_sw_state.current_status) {
     HandleSwitchPressed();
   }
-  user_sw_state.prev_status = user_sw_state.current_status;
+  gate_src_sw_state.prev_status = gate_src_sw_state.current_status;
 }
 /* USER CODE END 0 */
 
@@ -201,7 +201,7 @@ int main(void)
   HAL_TIM_PWM_Start(&htim14, TIM_CHANNEL_1);
   HAL_ADCEx_Calibration_Start(&hadc1);
 
-  InitAnalog3();
+  InitializeAnalog3();
 
   HAL_Delay(10);
   put_string("\r\nAnalog3 VCA\r\n");

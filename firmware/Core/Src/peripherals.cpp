@@ -56,7 +56,7 @@ uint32_t adc_run()
   return value;
 }
 
-void UpdateDac(uint16_t index, uint16_t value)
+void UpdateMcp47x6Dac(uint16_t index, uint16_t value)
 {
   uint16_t address = 0b1100000 + index; // MCP4726A0 for CV depth or A1 for CV offset
   uint8_t data[2];

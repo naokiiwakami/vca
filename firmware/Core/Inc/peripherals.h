@@ -20,7 +20,7 @@ extern void adc_change_channel(uint32_t adc_channel);
 extern uint32_t adc_run();
 
 // DAC
-extern void UpdateDac(uint16_t index, uint16_t value);
+extern void UpdateMcp47x6Dac(uint16_t index, uint16_t value);
 
 extern void put_string(const char* message);
 extern void put_hex(const void *data, size_t size);

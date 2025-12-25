@@ -68,7 +68,7 @@ static int32_t FindZeroPoint(uint16_t dac_index, uint16_t reading_index) {
   uint16_t reading;
   while (left <= right) {
     int32_t current = (left + right) / 2;
-    UpdateDac(dac_index, current);
+    UpdateMcp47x6Dac(dac_index, current);
     HAL_Delay(10);
     reading = adc_results[reading_index];
     DEBUG_PRINT("%08lx %08lx %08lx %04x", left, current, right, reading);
@@ -88,7 +88,7 @@ static int32_t FindZeroPoint(uint16_t dac_index, uint16_t reading_index) {
 static void CalibrateOffset() {
   put_string("start calibrating offset\r\n");
   HAL_GPIO_WritePin(OFFSET_IND_RED_GPIO_Port, OFFSET_IND_RED_Pin, GPIO_PIN_SET);
-  UpdateDac(DAC_INDEX_CV_DEPTH, 0);
+  UpdateMcp47x6Dac(DAC_INDEX_CV_DEPTH, 0);
   offset_center_position = adc_results[ADC_INDEX_CV_OFFSET];
   offset_denominator = 1.0 / (65535 - offset_center_position);
   int32_t pot_center = offset_center_position;
