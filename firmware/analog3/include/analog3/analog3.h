@@ -136,10 +136,12 @@ class Analog3 {
   void ProcessMissionControlCommand(uint8_t opcode, const uint8_t *data, uint8_t dlc);
   void Transfer(CanTxMessage *message);
 
+  void HandleWireMessage(CanRxMessage *message);
+
   void HandleRequestName(const uint8_t *data, uint8_t dlc);
-  void HandleContinueName(const uint8_t *data, uint8_t dlc);
+  void HandleContinueName();
   void HandleRequestConfig(const uint8_t *data, uint8_t dlc);
-  void HandleContinueConfig(const uint8_t *data, uint8_t dlc);
+  void HandleContinueConfig();
 };
 
 }  // namespace analog3

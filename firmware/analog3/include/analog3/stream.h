@@ -14,15 +14,26 @@
 
 #include "analog3/definitions.h"
 #include "analog3/property.h"
-#include "analog3/stream.h"
 
 namespace analog3 {
+
+enum CurrentStream {
+  kCurrentStreamNone,
+  kCurrentStreamGetName,
+  kCurrentStreamGetConfig,
+  kCurrrentStreamSetProps,
+};
 
 /**
  * Keeps track of a data stream over CAN bus.
  */
 class Stream {
  private:
+  /**
+   * Current stream
+   */
+  enum CurrentStream current_stream_;
+
   /**
    * Current position in the property vector.
    */
@@ -36,7 +47,7 @@ class Stream {
   /**
    * CAN ID that shares with the peer to exchange the data.
    */
-  uint32_t wire_addr_;
+  uint32_t wire_id_;
 
   /**
    * Number of remaining properties in the stream.
@@ -48,12 +59,17 @@ class Stream {
    */
   uint8_t data_size_;
 
+  /**
+   * Whether number of properties sent already
+   */
+  bool num_properties_sent_;
+
  public:
   Stream();
   ~Stream() = default;
 
-  inline uint32_t GetWireAddress() const {
-    return wire_addr_;
+  inline uint32_t GetWireId() const {
+    return wire_id_;
   }
 
   /**
@@ -63,7 +79,13 @@ class Stream {
    * @param prop_start_index - starting index of the properties
    * @param num_props - number of properties to send
    */
-  void InitiateAdminWrites(uint32_t wire_addr, int prop_start_index, int num_props);
+  void InitiateAdminWrites(uint32_t wire_addr, int prop_start_index, int num_props,
+                           enum CurrentStream stream);
+
+  /**
+   * Terminates the wire by clearing current stream states.
+   */
+  void TerminateWire();
 
   /**
    * Fill property values to the tx data payload.
@@ -79,6 +101,22 @@ class Stream {
 
   inline bool IsDone() const {
     return num_remaining_properties_ == 0;
+  }
+
+  inline enum CurrentStream GetCurrentStream() const {
+    return current_stream_;
+  }
+
+  inline uint8_t GetNumRemainingProperties() const {
+    return num_remaining_properties_;
+  }
+
+  inline bool IsNumPropertiesSent() const {
+    return num_properties_sent_;
+  }
+
+  void SetNumPropertiesSent(bool value) {
+    num_properties_sent_ = value;
   }
 
  private:

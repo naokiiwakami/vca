@@ -45,9 +45,7 @@
 #define A3_MC_ASSIGN_MODULE_ID 0x02
 #define A3_MC_PING 0x03
 #define A3_MC_REQUEST_NAME 0x04
-#define A3_MC_CONTINUE_NAME 0x05
-#define A3_MC_REQUEST_CONFIG 0x06
-#define A3_MC_CONTINUE_CONFIG 0x07
+#define A3_MC_REQUEST_CONFIG 0x05
 #define A3_MC_MODIFY_CONFIG 0x08
 
 /* Individual module opcodes */
@@ -61,5 +59,11 @@
 #define MODULE_TYPE_CV_DEPOT 1
 #define MODULE_TYPE_AMPS 2
 #define MODULE_TYPE_HUMPS 3
+
+/* Streams */
+enum StreamStatus {
+  StreamStatusReady = 0,
+  StreamStatusBusy = 1,
+};
 
 #endif /* INCLUDE_ANALOG3_DEFINITIONS_H_ */

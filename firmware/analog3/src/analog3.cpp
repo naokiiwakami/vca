@@ -59,9 +59,25 @@ void Analog3::HandleRxMessage(CanRxMessage *message) {
     // TODO: Handle an extension frame
     return;
   }
-  uint32_t remote_id = message->GetId();
-  if (remote_id == A3_ID_MISSION_CONTROL) {
+  uint32_t message_id = message->GetId();
+  if (message_id == A3_ID_MISSION_CONTROL) {
     HandleMissionControlMessage(message);
+  } else if (message_id == stream_.GetWireId()) {
+    HandleWireMessage(message);
+  }
+}
+
+void Analog3::HandleWireMessage(CanRxMessage *message) {
+  switch (stream_.GetCurrentStream()) {
+   case kCurrentStreamGetName:
+    HandleContinueName();
+    break;
+   case kCurrentStreamGetConfig:
+     HandleContinueConfig();
+     break;
+   default:
+     // ignore silently
+     ;
   }
 }
 
@@ -120,14 +136,8 @@ void Analog3::ProcessMissionControlCommand(uint8_t opcode, const uint8_t *data, 
     case A3_MC_REQUEST_NAME:
       HandleRequestName(data, dlc);
       break;
-    case A3_MC_CONTINUE_NAME:
-      HandleContinueName(data, dlc);
-      break;
     case A3_MC_REQUEST_CONFIG:
       HandleRequestConfig(data, dlc);
-      break;
-    case A3_MC_CONTINUE_CONFIG:
-      HandleContinueConfig(data, dlc);
       break;
       /*
        case A3_MC_MODIFY_CONFIG:
@@ -138,24 +148,28 @@ void Analog3::ProcessMissionControlCommand(uint8_t opcode, const uint8_t *data, 
 }
 
 void Analog3::HandleRequestName(const uint8_t *data, uint8_t dlc) {
-  uint32_t wire_addr = data[2] + A3_ID_ADMIN_WIRES_BASE;
-  stream_.InitiateAdminWrites(wire_addr, A3_PROP_MODULE_NAME, 1);
+  uint32_t wire_id = data[2] + A3_ID_ADMIN_WIRES_BASE;
   auto message = hw_controller_->CreateTxMessage();
-  message->SetId(wire_addr);
-
-  int32_t payload_size = stream_.FillPropertyData(properties_, message->GetDataMut(), 0);
-  message->SetDlc(payload_size);
-  Transfer(message);
+  message->SetId(wire_id);
+  message->SetDlc(1);
+  if (stream_.GetCurrentStream() == kCurrentStreamNone) {
+    message->GetDataMut()[0] = StreamStatusReady;
+    Transfer(message);
+    stream_.InitiateAdminWrites(wire_id, A3_PROP_MODULE_NAME, 1, kCurrentStreamGetName);
+  } else {
+    message->GetDataMut()[0] = StreamStatusBusy;
+    Transfer(message);
+  }
 }
 
-void Analog3::HandleContinueName(const uint8_t *data, uint8_t dlc) {
-  uint32_t wire_addr = stream_.GetWireAddress();
-  if (wire_addr == A3_ID_INVALID) {
+void Analog3::HandleContinueName() {
+  uint32_t wire_id = stream_.GetWireId();
+  if (wire_id == A3_ID_INVALID) {
     // no active stream, ignore.
     return;
   }
   auto message = hw_controller_->CreateTxMessage();
-  message->SetId(wire_addr);
+  message->SetId(wire_id);
   int32_t payload_size = stream_.FillPropertyData(properties_, message->GetDataMut(), 0);
   message->SetDlc(payload_size);
   Transfer(message);
@@ -163,29 +177,35 @@ void Analog3::HandleContinueName(const uint8_t *data, uint8_t dlc) {
 
 void Analog3::HandleRequestConfig(const uint8_t *data, uint8_t dlc)
 {
-    uint32_t wire_addr = data[2] + A3_ID_ADMIN_WIRES_BASE;
-    stream_.InitiateAdminWrites(wire_addr, 0, properties_.size());
+    uint32_t wire_id = data[2] + A3_ID_ADMIN_WIRES_BASE;
     auto message = hw_controller_->CreateTxMessage();
-    message->SetId(wire_addr);
-    int32_t payload_index = 0;
-    message->GetDataMut()[payload_index++] = static_cast<uint8_t>(properties_.size() & 0xff);
-    while (payload_index < CAN_STD_DATA_LENGTH && !stream_.IsDone()) {
-        payload_index = stream_.FillPropertyData(properties_, message->GetDataMut(), payload_index);
+    message->SetId(wire_id);
+    message->SetDlc(1);
+    if (stream_.GetCurrentStream() == kCurrentStreamNone) {
+      message->GetDataMut()[0] = StreamStatusReady;
+      Transfer(message);
+      stream_.InitiateAdminWrites(wire_id, 0, properties_.size(), kCurrentStreamGetConfig);
+    } else {
+      message->GetDataMut()[0] = StreamStatusBusy;
+      Transfer(message);
     }
-    message->SetDlc(payload_index);
-    Transfer(message);
 }
 
-void Analog3::HandleContinueConfig(const uint8_t *data, uint8_t dlc)
+void Analog3::HandleContinueConfig()
 {
-    uint32_t wire_addr = stream_.GetWireAddress();
-    if (wire_addr == A3_ID_INVALID) {
+    uint32_t wire_id = stream_.GetWireId();
+    if (wire_id == A3_ID_INVALID) {
         // no active stream, ignore.
         return;
     }
     auto message = hw_controller_->CreateTxMessage();
-    message->SetId(wire_addr);
+    message->SetId(wire_id);
     int payload_index = 0;
+    if (!stream_.IsNumPropertiesSent()) {
+      message->GetDataMut()[payload_index++] = stream_.GetNumRemainingProperties();
+      stream_.SetNumPropertiesSent(true);
+    }
+
     while (payload_index < CAN_STD_DATA_LENGTH && !stream_.IsDone()) {
         payload_index = stream_.FillPropertyData(properties_, message->GetDataMut(), payload_index);
     }

@@ -16,18 +16,32 @@
 namespace analog3 {
 
 Stream::Stream() {
+  current_stream_ = kCurrentStreamNone,
   prop_position_ = 0;
   data_position_ = 0;
-  wire_addr_ = A3_ID_INVALID;
+  wire_id_ = A3_ID_INVALID;
   num_remaining_properties_ = 0;
   data_size_ = 0;
+  num_properties_sent_ = 0;
 }
 
-void Stream::InitiateAdminWrites(uint32_t wire_addr, int prop_start_index, int num_props)
+void Stream::InitiateAdminWrites(uint32_t wire_addr, int prop_start_index, int num_props,
+                                 enum CurrentStream stream)
 {
-    wire_addr_ = wire_addr;
+    current_stream_ = stream;
+    wire_id_ = wire_addr;
     prop_position_ = prop_start_index;
     num_remaining_properties_ = num_props;
+    num_properties_sent_ = 0;
+}
+
+void Stream::TerminateWire() {
+  wire_id_ = A3_ID_INVALID;
+  prop_position_ = 0;
+  data_position_ = 0;
+  num_remaining_properties_ = 0;
+  current_stream_ = kCurrentStreamNone;
+  num_properties_sent_ = 0;
 }
 
 int32_t Stream::FillPropertyData(const std::vector<Property>& props, uint8_t *data, int32_t payload_index) {
@@ -110,8 +124,8 @@ void Stream::CheckForTransferTermination(uint32_t property_data_length)
         ++prop_position_;
         --num_remaining_properties_;
         if (num_remaining_properties_ == 0) {
-            // entire transfer completed. clear the wire ID
-            wire_addr_ = A3_ID_INVALID;
+            // entire transfer completed. terminate the stream
+            TerminateWire();
         }
     }
 }
