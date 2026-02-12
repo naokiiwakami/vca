@@ -60,23 +60,23 @@
       ],
       "drc_exclusions": [
         [
-          "copper_edge_clearance|85640000|52900000|eb21f5cb-1dcc-46f8-8087-fb720c2e1787|bf436f4a-4af6-4913-9fa4-d53a38446ca4",
+          "copper_edge_clearance|85640000|53900000|eb21f5cb-1dcc-46f8-8087-fb720c2e1787|bf436f4a-4af6-4913-9fa4-d53a38446ca4",
           ""
         ],
         [
-          "copper_edge_clearance|85640000|77900000|25eede0c-2bbf-4601-b96d-e31b6b1cce18|e92b4d3f-3c36-440a-acba-4313ca4fddee",
+          "copper_edge_clearance|85640000|77900000|aabf29ce-d24f-4bbb-b096-754ee35db571|f125bfa9-afa5-4585-8895-3ea1e9253b7e",
           ""
         ],
         [
-          "copper_edge_clearance|93350000|52900000|0f58bb94-bc02-4490-995f-bc7796295309|8177a9da-6222-40be-b466-b4047152c43b",
+          "copper_edge_clearance|93350000|53900000|0f58bb94-bc02-4490-995f-bc7796295309|8177a9da-6222-40be-b466-b4047152c43b",
           ""
         ],
         [
-          "copper_edge_clearance|93350000|77900000|2cc61eec-8b30-4d79-9f07-c7667df9ba64|fd132b14-e83f-44d4-ba3d-331417a202ba",
+          "copper_edge_clearance|93350000|77900000|26e0d084-3aa2-4ae6-a36f-256c3ef4db03|3ced81a1-304c-41db-a649-116cb0a20cc0",
           ""
         ],
         [
-          "silk_over_copper|98185914|127510000|bdb2f583-b600-4c88-b3fc-1c2fc52e35ac|00000000-0000-0000-0000-000000000000",
+          "silk_over_copper|98185914|127510000|c34c1f16-a36f-4f0b-9303-927b527747bb|00000000-0000-0000-0000-000000000000",
           ""
         ],
         [
@@ -150,7 +150,7 @@
         "max_error": 0.005,
         "min_clearance": 0.0,
         "min_connection": 0.0,
-        "min_copper_edge_clearance": 0.2,
+        "min_copper_edge_clearance": 0.25,
         "min_groove_width": 0.0,
         "min_hole_clearance": 0.25,
         "min_hole_to_hole": 0.25,
@@ -496,7 +496,7 @@
     "classes": [
       {
         "bus_width": 12,
-        "clearance": 0.1,
+        "clearance": 0.15,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -507,7 +507,7 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2147483647,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.1,
+        "track_width": 0.2,
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "wire_width": 6
@@ -525,7 +525,7 @@
       "gencad": "",
       "idf": "",
       "netlist": "",
-      "plot": "vca-plots",
+      "plot": "",
       "pos_files": "",
       "specctra_dsn": "",
       "step": "",

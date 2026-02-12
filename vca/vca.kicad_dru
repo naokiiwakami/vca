@@ -8,6 +8,6 @@
   (condition "A.Type == 'Pad' && B.Type == 'Pad'")
 )
 (rule trace_to_pad
-  (constraint clearance (min 0.2mm))
+  (constraint clearance (min 0.15mm))
   (condition "A.Type == 'Track' && B.Type == 'Pad'")
 )

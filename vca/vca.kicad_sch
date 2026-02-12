@@ -398,196 +398,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Analog_DAC:MCP4725xxx-xCH"
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "U7"
-				(at 4.318 9.398 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "MCP4726A1"
-				(at 8.128 6.604 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
-				(at 0 -6.35 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/22039d.pdf"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "12-bit Digital-to-Analog Converter, integrated EEPROM, I2C interface, SOT-23-6"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "dac twi"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_fp_filters" "SOT?23*"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "MCP4725xxx-xCH_0_1"
-				(rectangle
-					(start -7.62 5.08)
-					(end 7.62 -5.08)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(symbol "MCP4725xxx-xCH_1_1"
-				(pin input line
-					(at -10.16 2.54 0)
-					(length 2.54)
-					(name "SCL"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at -10.16 0 0)
-					(length 2.54)
-					(name "SDA"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -10.16 -2.54 0)
-					(length 2.54)
-					(name "VREF"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 0 7.62 270)
-					(length 2.54)
-					(name "VDD"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 0 -7.62 90)
-					(length 2.54)
-					(name "VSS"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output line
-					(at 10.16 0 180)
-					(length 2.54)
-					(name "VOUT"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "Connector:Conn_01x02_Pin"
 			(pin_names
 				(offset 1.016)
@@ -2025,6 +1835,26 @@
 					(hide yes)
 				)
 			)
+			(property private "KLC_S3.3" "The rectangle is not a symbol body but a graphical element"
+				(at 0 -10.16 0)
+				(show_name)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property private "KLC_S4.1" "Some pins are on 50mil grid to make the symbol small"
+				(at 0 -12.7 0)
+				(show_name)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
 			(property "ki_keywords" "quartz ceramic resonator oscillator"
 				(at 0 0 0)
 				(effects
@@ -2124,16 +1954,16 @@
 					)
 				)
 				(pin passive line
-					(at 0 2.54 270)
+					(at 0 -2.54 90)
 					(length 0.635)
-					(name "4"
+					(name "G"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "4"
+					(number "2"
 						(effects
 							(font
 								(size 0.762 0.762)
@@ -2144,14 +1974,15 @@
 				(pin passive line
 					(at 0 -2.54 90)
 					(length 0.635)
-					(name "2"
+					(hide yes)
+					(name "G"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "2"
+					(number "4"
 						(effects
 							(font
 								(size 0.762 0.762)
@@ -2624,363 +2455,6 @@
 						)
 					)
 					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Diode:1N4148WT"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "D"
-				(at 0 2.54 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "1N4148WT"
-				(at 0 -2.54 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "Diode_SMD:D_SOD-523"
-				(at 0 -4.445 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "https://www.diodes.com/assets/Datasheets/ds30396.pdf"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "75V 0.15A Fast switching Diode, SOD-523"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Sim.Device" "D"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Sim.Pins" "1=K 2=A"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "diode"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_fp_filters" "D*SOD?523*"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "1N4148WT_0_1"
-				(polyline
-					(pts
-						(xy -1.27 1.27) (xy -1.27 -1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 0) (xy -1.27 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "1N4148WT_1_1"
-				(pin passive line
-					(at -3.81 0 0)
-					(length 2.54)
-					(name "K"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 3.81 0 180)
-					(length 2.54)
-					(name "A"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "MCP4725xxx-xCH_1"
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "U6"
-				(at 3.302 9.144 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "MCP4726A0"
-				(at 7.62 6.858 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6_Handsoldering"
-				(at 0 -6.35 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/22039d.pdf"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "12-bit Digital-to-Analog Converter, integrated EEPROM, I2C interface, SOT-23-6"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "dac twi"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_fp_filters" "SOT?23*"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "MCP4725xxx-xCH_1_0_1"
-				(rectangle
-					(start -7.62 5.08)
-					(end 7.62 -5.08)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(symbol "MCP4725xxx-xCH_1_1_1"
-				(pin input line
-					(at -10.16 2.54 0)
-					(length 2.54)
-					(name "SCL"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at -10.16 0 0)
-					(length 2.54)
-					(name "SDA"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -10.16 -2.54 0)
-					(length 2.54)
-					(name "VREF"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 0 7.62 270)
-					(length 2.54)
-					(name "VDD"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 0 -7.62 90)
-					(length 2.54)
-					(name "VSS"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output line
-					(at 10.16 0 180)
-					(length 2.54)
-					(name "VOUT"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -3496,6 +2970,196 @@
 						)
 					)
 					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Synth:MCP4726/Ax"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "U"
+				(at -6.35 6.35 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "MCP4726/Ax"
+				(at 8.89 6.35 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+				(at 0 -6.35 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/22039d.pdf"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "12-bit Digital-to-Analog Converter, integrated EEPROM, I2C interface, SOT-23-6"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "dac twi"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "SOT?23*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "MCP4726/Ax_0_1"
+				(rectangle
+					(start -7.62 5.08)
+					(end 7.62 -5.08)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "MCP4726/Ax_1_1"
+				(pin input line
+					(at -10.16 2.54 0)
+					(length 2.54)
+					(name "SCL"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -10.16 0 0)
+					(length 2.54)
+					(name "SDA"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -10.16 -2.54 0)
+					(length 2.54)
+					(name "Vref"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 7.62 270)
+					(length 2.54)
+					(name "VDD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 -7.62 90)
+					(length 2.54)
+					(name "VSS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 10.16 0 180)
+					(length 2.54)
+					(name "VOUT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -5078,12 +4742,6 @@
 		)
 	)
 	(junction
-		(at 55.88 81.28)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "049ce832-eb01-43dc-9bda-fcb702232b37")
-	)
-	(junction
 		(at 96.52 68.58)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -5156,12 +4814,6 @@
 		(uuid "260f7505-76c8-45a4-add5-ddf8d4c1dca7")
 	)
 	(junction
-		(at 31.75 88.9)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "281f2819-a965-46f9-a1ad-be5b5e3cb3b3")
-	)
-	(junction
 		(at 101.6 139.7)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -5180,12 +4832,6 @@
 		(uuid "2cdb10e3-a9ad-424f-a0fa-cba3900b19a9")
 	)
 	(junction
-		(at 62.23 81.28)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "31bdd128-4f46-47a7-995b-7dca231ba33d")
-	)
-	(junction
 		(at 54.61 187.96)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -5196,12 +4842,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "32620889-a2aa-4b78-8435-5eea03d9f7a0")
-	)
-	(junction
-		(at 38.1 81.28)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "36ae5e94-41d5-440a-afe2-050dc2426dd1")
 	)
 	(junction
 		(at 250.19 85.09)
@@ -5282,6 +4922,12 @@
 		(uuid "6d6d1b4e-e1c8-40cf-a418-d19d78a774ce")
 	)
 	(junction
+		(at 246.38 135.89)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "6e4df573-979c-4db8-bfc2-1c713c7fb326")
+	)
+	(junction
 		(at 182.88 110.49)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -5318,10 +4964,10 @@
 		(uuid "9e845ee8-ee1a-4525-85c9-aaabf78ee763")
 	)
 	(junction
-		(at 55.88 88.9)
+		(at 139.7 135.89)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "a208db2e-ffe7-433d-b163-44818a6d69e8")
+		(uuid "a4590b6e-2d47-4979-b649-ca9d8c837e13")
 	)
 	(junction
 		(at 40.64 173.99)
@@ -5390,12 +5036,6 @@
 		(uuid "e6f20b10-1fc9-402c-a201-d1e07f724299")
 	)
 	(junction
-		(at 31.75 81.28)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "f28e9869-0860-4013-8533-310165e30c05")
-	)
-	(junction
 		(at 90.17 179.07)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -5426,8 +5066,24 @@
 		(uuid "4a2517bd-38a0-4e48-9614-3ed849ea84b8")
 	)
 	(no_connect
+		(at 185.42 148.59)
+		(uuid "4d7e9bca-cc7d-4dc1-8605-1ef87694d30d")
+	)
+	(no_connect
+		(at 185.42 151.13)
+		(uuid "52e4f5fe-12e9-49f3-8238-75f262fb2ef7")
+	)
+	(no_connect
+		(at 185.42 135.89)
+		(uuid "7fe4d01e-2359-4f82-ba10-794342a4e5c9")
+	)
+	(no_connect
 		(at 265.43 87.63)
 		(uuid "884d8c64-ed11-439b-b2b1-b4237b305515")
+	)
+	(no_connect
+		(at 185.42 138.43)
+		(uuid "a753c791-9322-4e3f-97bc-3a57093921e1")
 	)
 	(no_connect
 		(at 148.59 31.75)
@@ -5456,6 +5112,10 @@
 	(no_connect
 		(at 252.73 87.63)
 		(uuid "ea06e2d4-1754-478a-89fa-3384d77113ee")
+	)
+	(no_connect
+		(at 185.42 140.97)
+		(uuid "f7a450a4-3822-4c20-802c-df3c01e930ef")
 	)
 	(wire
 		(pts
@@ -5559,6 +5219,16 @@
 	)
 	(wire
 		(pts
+			(xy 142.24 138.43) (xy 139.7 138.43)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "09fe22a4-cd1e-45d4-a9ee-0cfa1ebc38b9")
+	)
+	(wire
+		(pts
 			(xy 87.63 171.45) (xy 86.36 171.45)
 		)
 		(stroke
@@ -5619,7 +5289,7 @@
 	)
 	(wire
 		(pts
-			(xy 254 133.35) (xy 264.16 133.35)
+			(xy 132.08 148.59) (xy 142.24 148.59)
 		)
 		(stroke
 			(width 0)
@@ -5709,6 +5379,16 @@
 	)
 	(wire
 		(pts
+			(xy 246.38 135.89) (xy 246.38 138.43)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1926c82b-60cb-4996-aea2-2c66afacc954")
+	)
+	(wire
+		(pts
 			(xy 114.3 92.71) (xy 106.68 92.71)
 		)
 		(stroke
@@ -5716,16 +5396,6 @@
 			(type default)
 		)
 		(uuid "196350b4-b417-4316-8324-211cbdc60584")
-	)
-	(wire
-		(pts
-			(xy 62.23 81.28) (xy 66.04 81.28)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1a7d60d8-4524-4684-9c23-751b9a422c50")
 	)
 	(wire
 		(pts
@@ -5766,16 +5436,6 @@
 			(type default)
 		)
 		(uuid "20fe666c-09d9-4590-a515-2d9ee67e7982")
-	)
-	(wire
-		(pts
-			(xy 31.75 81.28) (xy 38.1 81.28)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "21c09556-1812-4a77-ab24-33832db01f62")
 	)
 	(wire
 		(pts
@@ -5876,6 +5536,16 @@
 			(type default)
 		)
 		(uuid "31c0ddc7-e34a-4d9c-8380-aad67a5eb8e5")
+	)
+	(wire
+		(pts
+			(xy 139.7 138.43) (xy 139.7 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "325ed468-e27a-4da1-91b5-6c82d032d656")
 	)
 	(wire
 		(pts
@@ -6079,6 +5749,16 @@
 	)
 	(wire
 		(pts
+			(xy 124.46 128.27) (xy 142.24 128.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "51e74c93-4a11-40b7-962a-0cbae25f49f5")
+	)
+	(wire
+		(pts
 			(xy 40.64 163.83) (xy 40.64 166.37)
 		)
 		(stroke
@@ -6199,6 +5879,16 @@
 	)
 	(wire
 		(pts
+			(xy 246.38 135.89) (xy 229.87 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5c78d3b4-22e4-48b8-ab81-3d2a70d26f0c")
+	)
+	(wire
+		(pts
 			(xy 93.98 83.82) (xy 93.98 107.95)
 		)
 		(stroke
@@ -6279,16 +5969,6 @@
 	)
 	(wire
 		(pts
-			(xy 31.75 81.28) (xy 31.75 82.55)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "684e07f5-e2c2-4685-bae5-85a1a84c5c18")
-	)
-	(wire
-		(pts
 			(xy 186.69 62.23) (xy 186.69 72.39)
 		)
 		(stroke
@@ -6296,16 +5976,6 @@
 			(type default)
 		)
 		(uuid "6d66cbca-eb3a-40d7-99a6-1086b857bc49")
-	)
-	(wire
-		(pts
-			(xy 55.88 88.9) (xy 55.88 86.36)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6f46a740-b9d3-4c1b-b762-f1f32dc828bf")
 	)
 	(wire
 		(pts
@@ -6409,6 +6079,26 @@
 	)
 	(wire
 		(pts
+			(xy 252.73 135.89) (xy 246.38 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "82785591-bfd0-44dd-9557-263cd47671d6")
+	)
+	(wire
+		(pts
+			(xy 246.38 143.51) (xy 246.38 144.78)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "82df35e9-9d1b-403d-9376-418cb516fe87")
+	)
+	(wire
+		(pts
 			(xy 40.64 173.99) (xy 44.45 173.99)
 		)
 		(stroke
@@ -6489,16 +6179,6 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 100.33) (xy 177.8 107.95)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8a45b711-8f52-45c8-b844-7bcad363bf78")
-	)
-	(wire
-		(pts
 			(xy 104.14 92.71) (xy 106.68 92.71)
 		)
 		(stroke
@@ -6546,16 +6226,6 @@
 			(type default)
 		)
 		(uuid "8c959ca6-7573-49b8-86e6-326a8c341fe6")
-	)
-	(wire
-		(pts
-			(xy 31.75 72.39) (xy 31.75 74.93)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8d1f5d07-0078-4f80-9d28-cfeed68af9a1")
 	)
 	(wire
 		(pts
@@ -6709,16 +6379,6 @@
 	)
 	(wire
 		(pts
-			(xy 31.75 80.01) (xy 31.75 81.28)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a6f47810-2f74-4d89-a313-14e04e25a754")
-	)
-	(wire
-		(pts
 			(xy 269.24 50.8) (xy 269.24 49.53)
 		)
 		(stroke
@@ -6756,6 +6416,16 @@
 			(type default)
 		)
 		(uuid "ad060db5-2982-4778-a16c-a9c3a948e20b")
+	)
+	(wire
+		(pts
+			(xy 139.7 135.89) (xy 142.24 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ae536e03-1871-4005-8913-7a5df7f6295e")
 	)
 	(wire
 		(pts
@@ -6899,6 +6569,16 @@
 	)
 	(wire
 		(pts
+			(xy 129.54 135.89) (xy 139.7 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bdeb42b4-f510-41ac-a49c-b7e0a00186d6")
+	)
+	(wire
+		(pts
 			(xy 27.94 171.45) (xy 40.64 171.45)
 		)
 		(stroke
@@ -6946,16 +6626,6 @@
 			(type default)
 		)
 		(uuid "c029479a-2007-4a8b-aafb-dec85d52d1c6")
-	)
-	(wire
-		(pts
-			(xy 55.88 81.28) (xy 62.23 81.28)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c1c8aa5e-ab26-4536-9688-b1cda49f2489")
 	)
 	(wire
 		(pts
@@ -7099,16 +6769,6 @@
 	)
 	(wire
 		(pts
-			(xy 31.75 88.9) (xy 31.75 87.63)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d05a6ba1-d831-4df4-abea-536f74ba2496")
-	)
-	(wire
-		(pts
 			(xy 176.53 72.39) (xy 176.53 73.66)
 		)
 		(stroke
@@ -7209,16 +6869,6 @@
 	)
 	(wire
 		(pts
-			(xy 55.88 88.9) (xy 62.23 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "da8f1efe-e0c3-4b40-9dfc-f5aa4f1437d6")
-	)
-	(wire
-		(pts
 			(xy 52.07 187.96) (xy 54.61 187.96)
 		)
 		(stroke
@@ -7246,16 +6896,6 @@
 			(type default)
 		)
 		(uuid "dcf01399-a1f1-4de5-a417-c775cfa9d063")
-	)
-	(wire
-		(pts
-			(xy 55.88 78.74) (xy 55.88 81.28)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ddab292e-0828-43aa-80f3-78b9c165e255")
 	)
 	(wire
 		(pts
@@ -7339,16 +6979,6 @@
 	)
 	(wire
 		(pts
-			(xy 55.88 71.12) (xy 55.88 73.66)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e607ef2c-0bcd-443b-8ce4-a5be8ccb0c59")
-	)
-	(wire
-		(pts
 			(xy 44.45 173.99) (xy 52.07 173.99)
 		)
 		(stroke
@@ -7396,16 +7026,6 @@
 			(type default)
 		)
 		(uuid "ebab7125-9342-4846-900f-2e7491f1cfef")
-	)
-	(wire
-		(pts
-			(xy 38.1 81.28) (xy 40.64 81.28)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ee7ccea6-cf3f-403d-baa6-be346265682f")
 	)
 	(wire
 		(pts
@@ -7477,16 +7097,6 @@
 		)
 		(uuid "fb944444-ba58-47c6-a5fc-2da056cf0e95")
 	)
-	(wire
-		(pts
-			(xy 31.75 88.9) (xy 38.1 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "fc55b4ee-a451-445d-a5e7-91562149e635")
-	)
 	(label "UART_RX"
 		(at 229.87 151.13 0)
 		(effects
@@ -7496,16 +7106,6 @@
 			(justify left bottom)
 		)
 		(uuid "008f6d5e-ca95-43a1-bc17-eb95612cd553")
-	)
-	(label "OFFSET_IND_GREEN"
-		(at 185.42 151.13 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "03d6ed72-d68a-4471-a17f-b32d985efa13")
 	)
 	(label "CAN_STB"
 		(at 237.49 57.15 180)
@@ -7557,7 +7157,7 @@
 		)
 		(uuid "0b8e47eb-395a-47dd-a6b2-7ae4e197bc57")
 	)
-	(label "CV_IND_RED"
+	(label "PATCH_IND_RED"
 		(at 185.42 143.51 180)
 		(effects
 			(font
@@ -7576,16 +7176,6 @@
 			(justify right bottom)
 		)
 		(uuid "0d345226-9e6b-4931-9099-5deab7a5c9ab")
-	)
-	(label "CV2"
-		(at 55.88 71.12 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "1a6954e4-8355-4df1-a2d9-170c6ca9bbb0")
 	)
 	(label "FDCAN_TX"
 		(at 229.87 120.65 0)
@@ -7607,16 +7197,6 @@
 		)
 		(uuid "246e5bf1-7fc4-4606-a32b-215bfbd633bd")
 	)
-	(label "OFFSET_IND_RED"
-		(at 264.16 120.65 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "25694c4f-5d23-43eb-9c9e-0e1469bf6f42")
-	)
 	(label "A3_IND_BLUE"
 		(at 229.87 153.67 0)
 		(effects
@@ -7628,7 +7208,7 @@
 		(uuid "290aa388-b204-476c-a0c3-9ffaf6f850a6")
 	)
 	(label "A3_IND_RED"
-		(at 264.16 125.73 180)
+		(at 142.24 140.97 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7658,7 +7238,7 @@
 		(uuid "30633a9e-cc63-40d1-b67f-915b7714974e")
 	)
 	(label "A3_IND_BLUE"
-		(at 264.16 128.27 180)
+		(at 142.24 143.51 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7727,16 +7307,6 @@
 		)
 		(uuid "4398c817-0e8c-427e-acca-f0d2d575c54b")
 	)
-	(label "OFFSET_IND_GREEN"
-		(at 264.16 123.19 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "48861af0-0411-425f-8286-782e8c3eba7c")
-	)
 	(label "I2C1_SCL"
 		(at 148.59 26.67 180)
 		(effects
@@ -7746,16 +7316,6 @@
 			(justify right bottom)
 		)
 		(uuid "493106d8-c37e-405e-b26d-d92c73a3522d")
-	)
-	(label "PWM_IND_COMMON"
-		(at 264.16 113.03 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "4b820716-0e4f-407e-a73d-1f61720c832c")
 	)
 	(label "CAN_STB"
 		(at 229.87 125.73 0)
@@ -7767,7 +7327,7 @@
 		)
 		(uuid "4d9bfe39-0be4-4922-88e5-3dfd154cd03a")
 	)
-	(label "CV_IND_GREEN"
+	(label "PATCH_IND_GREEN"
 		(at 185.42 146.05 180)
 		(effects
 			(font
@@ -7786,16 +7346,6 @@
 			(justify left bottom)
 		)
 		(uuid "529153ff-ed7a-4df9-9df1-7a750f72ff25")
-	)
-	(label "CV1"
-		(at 31.75 72.39 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "5492c64e-84cb-4079-a0c8-16302c795eed")
 	)
 	(label "Env_2"
 		(at 85.09 100.33 180)
@@ -7818,7 +7368,7 @@
 		(uuid "66638369-f289-497b-8e49-919764b93d4c")
 	)
 	(label "SWDIO"
-		(at 229.87 135.89 0)
+		(at 252.73 135.89 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7857,8 +7407,8 @@
 		)
 		(uuid "960ecf3c-1127-48ed-b7be-d3026849162d")
 	)
-	(label "CV_IND_GREEN"
-		(at 264.16 118.11 180)
+	(label "PATCH_IND_GREEN"
+		(at 142.24 133.35 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7937,16 +7487,6 @@
 		)
 		(uuid "b924f7b0-64e1-4470-8b03-517763b3d0fc")
 	)
-	(label "ADC_CV2"
-		(at 185.42 138.43 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "ba40c636-1282-4d5b-9691-5b3a14ed4b2e")
-	)
 	(label "CANH"
 		(at 262.89 49.53 0)
 		(effects
@@ -7956,16 +7496,6 @@
 			(justify left bottom)
 		)
 		(uuid "ba6fefe0-6232-4226-8c53-56dd345db60a")
-	)
-	(label "ADC_CV1"
-		(at 40.64 81.28 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "c0ac887f-215d-4634-8988-8021d6d4a91d")
 	)
 	(label "CV_DEPTH_CTRL"
 		(at 33.02 113.03 180)
@@ -7987,8 +7517,8 @@
 		)
 		(uuid "c426f7bf-3c01-433b-97f2-270b595065fe")
 	)
-	(label "CV_IND_RED"
-		(at 264.16 115.57 180)
+	(label "PATCH_IND_RED"
+		(at 142.24 130.81 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8067,18 +7597,8 @@
 		)
 		(uuid "dfee9517-0c7b-47c0-985d-9ca1cc0ef6ee")
 	)
-	(label "PWM_IND_COMMON"
-		(at 185.42 140.97 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "e076ac7b-87b7-4556-8b88-568d3804f854")
-	)
 	(label "USER_SW"
-		(at 264.16 110.49 180)
+		(at 142.24 125.73 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8086,26 +7606,6 @@
 			(justify right bottom)
 		)
 		(uuid "e22db669-0c90-4f64-826c-1f7c50104ffa")
-	)
-	(label "ADC_CV1"
-		(at 185.42 135.89 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "e8e7ee3c-4584-4116-9f38-516c81f9882a")
-	)
-	(label "ADC_CV2"
-		(at 66.04 81.28 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "eb12ad52-45d2-4659-8718-15e0c63763df")
 	)
 	(label "FDCAN_RX"
 		(at 237.49 49.53 180)
@@ -8116,16 +7616,6 @@
 			(justify right bottom)
 		)
 		(uuid "f2772e2b-2ad2-4a62-a335-62a77f7fb29c")
-	)
-	(label "OFFSET_IND_RED"
-		(at 185.42 148.59 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "fec3e60b-9ee7-42ad-83e9-4e2c34f973f9")
 	)
 	(symbol
 		(lib_id "power:+3.3VA")
@@ -8754,7 +8244,7 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x10")
-		(at 269.24 120.65 0)
+		(at 147.32 135.89 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -8762,7 +8252,7 @@
 		(dnp no)
 		(uuid "23b72408-af51-4620-9d0c-0bb0778c8c87")
 		(property "Reference" "J5"
-			(at 271.78 120.6499 0)
+			(at 149.86 135.8899 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8771,7 +8261,7 @@
 			)
 		)
 		(property "Value" "Conn_01x10"
-			(at 271.78 123.1899 0)
+			(at 149.86 138.4299 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8780,7 +8270,7 @@
 			)
 		)
 		(property "Footprint" "Connector_PinSocket_1.27mm:PinSocket_1x10_P1.27mm_Vertical"
-			(at 269.24 120.65 0)
+			(at 147.32 135.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8789,7 +8279,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 269.24 120.65 0)
+			(at 147.32 135.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8798,7 +8288,7 @@
 			)
 		)
 		(property "Description" "Generic connector, single row, 01x10, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 269.24 120.65 0)
+			(at 147.32 135.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8910,94 +8400,6 @@
 			(project "vca"
 				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
 					(reference "C1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Diode:1N4148WT")
-		(at 62.23 85.09 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "261d35e4-58b9-40a3-b835-eaf799493abb")
-		(property "Reference" "D2"
-			(at 64.77 83.8199 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "1N4148WT"
-			(at 64.77 86.3599 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Diode_SMD:D_SOD-323_HandSoldering"
-			(at 57.785 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/ds30396.pdf"
-			(at 62.23 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "75V 0.15A Fast switching Diode, SOD-523"
-			(at 62.23 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Sim.Device" "D"
-			(at 62.23 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Sim.Pins" "1=K 2=A"
-			(at 62.23 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "f5007843-cf4d-4037-9d4b-cc48005c36a7")
-		)
-		(pin "2"
-			(uuid "08a0d0fc-7e58-4d45-ae29-682966e8a292")
-		)
-		(instances
-			(project "vca"
-				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
-					(reference "D2")
 					(unit 1)
 				)
 			)
@@ -9232,7 +8634,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Synth:CONN10_302-S101_OST"
+		(property "Footprint" "Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical"
 			(at 35.56 171.45 0)
 			(effects
 				(font
@@ -9457,8 +8859,102 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:Crystal_GND24_Small")
+		(at 177.8 110.49 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "34fa3dd9-5c60-44bd-b0d4-a0844cc8e367")
+		(property "Reference" "Y1"
+			(at 177.8 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "48MHz"
+			(at 177.8 106.68 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm_HandSoldering"
+			(at 177.8 110.49 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 177.8 110.49 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Four pin crystal, GND on pins 2 and 4, small symbol"
+			(at 177.8 110.49 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property private "KLC_S3.3" "The rectangle is not a symbol body but a graphical element"
+			(at 177.8 120.65 0)
+			(show_name yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property private "KLC_S4.1" "Some pins are on 50mil grid to make the symbol small"
+			(at 177.8 123.19 0)
+			(show_name yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "4"
+			(uuid "43d772be-2e18-4749-b48d-6e90322af6f3")
+		)
+		(pin "2"
+			(uuid "4df468aa-1b63-4c4e-8562-0c37b7d820d0")
+		)
+		(pin "1"
+			(uuid "03e05fc0-94dd-4bc3-85fd-71dd34a7e0e5")
+		)
+		(pin "3"
+			(uuid "a21cbbd8-c760-4161-b632-c6e11bc63e86")
+		)
+		(instances
+			(project ""
+				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
+					(reference "Y1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:+3.3VA")
-		(at 264.16 130.81 90)
+		(at 142.24 146.05 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -9466,7 +8962,7 @@
 		(dnp no)
 		(uuid "3670ab8c-78dc-4f23-aa58-158c562bf5de")
 		(property "Reference" "#PWR063"
-			(at 267.97 130.81 0)
+			(at 146.05 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9475,7 +8971,7 @@
 			)
 		)
 		(property "Value" "+3.3VA"
-			(at 260.35 130.8099 90)
+			(at 138.43 146.0499 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9484,7 +8980,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 264.16 130.81 0)
+			(at 142.24 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9493,7 +8989,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 264.16 130.81 0)
+			(at 142.24 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9502,7 +8998,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+3.3VA\""
-			(at 264.16 130.81 0)
+			(at 142.24 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9788,7 +9284,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 254 133.35 270)
+		(at 132.08 148.59 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -9797,7 +9293,7 @@
 		(fields_autoplaced yes)
 		(uuid "46763469-6faa-4662-84c9-858909c57bcb")
 		(property "Reference" "#PWR041"
-			(at 247.65 133.35 0)
+			(at 125.73 148.59 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9806,7 +9302,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 250.19 133.3499 90)
+			(at 128.27 148.5899 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9815,7 +9311,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 254 133.35 0)
+			(at 132.08 148.59 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9824,7 +9320,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 254 133.35 0)
+			(at 132.08 148.59 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9833,7 +9329,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 254 133.35 0)
+			(at 132.08 148.59 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10190,6 +9686,85 @@
 		)
 	)
 	(symbol
+		(lib_id "Synth:MCP4726/Ax")
+		(at 158.75 57.15 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "50440e7c-9f44-40c5-a975-3edd4a757159")
+		(property "Reference" "U5"
+			(at 169.672 46.228 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MCP4726/A1"
+			(at 172.974 49.784 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+			(at 158.75 63.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/22039d.pdf"
+			(at 158.75 57.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "12-bit Digital-to-Analog Converter, integrated EEPROM, I2C interface, SOT-23-6"
+			(at 158.75 57.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "6"
+			(uuid "63835e1e-9cee-45aa-87b8-dea1fe216732")
+		)
+		(pin "2"
+			(uuid "044d3d8c-315e-4ae7-8b64-b57d1bcb02f1")
+		)
+		(pin "3"
+			(uuid "c5a41958-4c4a-488e-ae23-2e376c1a80f8")
+		)
+		(pin "5"
+			(uuid "45e4f666-2916-4d23-80ac-1565782996e4")
+		)
+		(pin "4"
+			(uuid "4074435e-6315-4dd3-97e1-14caa43e6a90")
+		)
+		(pin "1"
+			(uuid "bdfdde9b-8671-427b-8396-e27f7c8e2dc0")
+		)
+		(instances
+			(project "vca"
+				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
+					(reference "U5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 186.69 38.1 0)
 		(unit 1)
@@ -10392,73 +9967,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:R_Small_US")
-		(at 55.88 83.82 180)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "58912994-d876-4a73-9f5f-5561a7f7996a")
-		(property "Reference" "R18"
-			(at 53.34 84.074 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "3.3k"
-			(at 57.912 85.344 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder"
-			(at 55.88 83.82 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 55.88 83.82 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Resistor, small US symbol"
-			(at 55.88 83.82 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "3c16a018-ee9e-45c4-8a8b-2aa37787db9d")
-		)
-		(pin "2"
-			(uuid "7d95c9ad-65da-4405-9cc1-a941a9b2ad41")
-		)
-		(instances
-			(project "vca"
-				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
-					(reference "R18")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Amplifier_Operational:TL074")
 		(at 92.71 139.7 0)
 		(mirror y)
@@ -10561,6 +10069,85 @@
 				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
 					(reference "U3")
 					(unit 5)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Synth:MCP4726/Ax")
+		(at 158.75 29.21 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5dd22a06-b272-448d-b0c9-fb5d7b6c3d41")
+		(property "Reference" "U4"
+			(at 169.672 18.288 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MCP4726/A0"
+			(at 172.974 21.844 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+			(at 158.75 35.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/22039d.pdf"
+			(at 158.75 29.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "12-bit Digital-to-Analog Converter, integrated EEPROM, I2C interface, SOT-23-6"
+			(at 158.75 29.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "6"
+			(uuid "d0afd792-3c5b-4be8-8c38-8f96c82cce89")
+		)
+		(pin "2"
+			(uuid "d6336950-4c1a-4e4f-84c9-f37284bb39a6")
+		)
+		(pin "3"
+			(uuid "1982e1dc-204d-4720-a8fe-8e72b31fa453")
+		)
+		(pin "5"
+			(uuid "030de402-eb80-4ec4-9f68-1f02d38cb9fc")
+		)
+		(pin "4"
+			(uuid "df9705b9-ee57-4748-9ac8-7ffbba4346b4")
+		)
+		(pin "1"
+			(uuid "ec91ee2b-a3b6-40ef-b3e0-9dc7315db419")
+		)
+		(instances
+			(project ""
+				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
+					(reference "U4")
+					(unit 1)
 				)
 			)
 		)
@@ -10670,73 +10257,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:R_Small_US")
-		(at 31.75 85.09 180)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "608de53c-bb95-4a1b-82c0-9c80e108e35c")
-		(property "Reference" "R20"
-			(at 29.21 85.344 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "3.3k"
-			(at 34.544 85.344 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder"
-			(at 31.75 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 31.75 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Resistor, small US symbol"
-			(at 31.75 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "08a8844d-1879-4ad4-a08e-14eb834a7a02")
-		)
-		(pin "2"
-			(uuid "98584d37-c136-4892-ac41-d91170268522")
-		)
-		(instances
-			(project "vca"
-				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
-					(reference "R20")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:-12V")
 		(at 40.64 190.5 0)
 		(mirror x)
@@ -10798,6 +10318,73 @@
 			(project "vca"
 				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
 					(reference "#PWR05")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_Small_US")
+		(at 246.38 140.97 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "63689f2b-8263-46b2-a106-16c6ffbe2a5c")
+		(property "Reference" "R1"
+			(at 243.84 141.224 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 248.666 139.192 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder"
+			(at 246.38 140.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 246.38 140.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor, small US symbol"
+			(at 246.38 140.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "6aecd2d2-dfc6-45de-bfa7-b525143a97cf")
+		)
+		(pin "2"
+			(uuid "82dda97d-1586-48d4-af0c-b90e76124f4b")
+		)
+		(instances
+			(project "vca"
+				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
+					(reference "R1")
 					(unit 1)
 				)
 			)
@@ -11001,94 +10588,6 @@
 			(project "vca"
 				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
 					(reference "#PWR010")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Diode:1N4148WT")
-		(at 38.1 85.09 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "6bebbcb2-aa79-4e17-918e-75817137cfdd")
-		(property "Reference" "D3"
-			(at 40.64 83.8199 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "1N4148WT"
-			(at 40.64 86.3599 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Diode_SMD:D_SOD-323_HandSoldering"
-			(at 33.655 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/ds30396.pdf"
-			(at 38.1 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "75V 0.15A Fast switching Diode, SOD-523"
-			(at 38.1 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Sim.Device" "D"
-			(at 38.1 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Sim.Pins" "1=K 2=A"
-			(at 38.1 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "5b17ad42-73fe-45ad-a9f3-ae2b42eac05a")
-		)
-		(pin "2"
-			(uuid "d75e007b-3daa-452a-9279-987534786268")
-		)
-		(instances
-			(project ""
-				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
-					(reference "D3")
 					(unit 1)
 				)
 			)
@@ -11826,73 +11325,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:R_Small_US")
-		(at 31.75 77.47 180)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "8757a59e-6f95-4932-bf62-e92b07d6c5bf")
-		(property "Reference" "R19"
-			(at 29.21 77.724 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "9.1k"
-			(at 34.036 75.692 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder"
-			(at 31.75 77.47 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 31.75 77.47 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Resistor, small US symbol"
-			(at 31.75 77.47 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "d40ad967-26c6-4eef-9075-ec12a29591bb")
-		)
-		(pin "2"
-			(uuid "229314b9-f52c-4d89-a777-f650fde80b80")
-		)
-		(instances
-			(project "vca"
-				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
-					(reference "R19")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:C_Small")
 		(at 101.6 134.62 0)
 		(unit 1)
@@ -12091,86 +11523,6 @@
 			(project "vca"
 				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
 					(reference "#PWR064")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_name "MCP4725xxx-xCH_1")
-		(lib_id "Analog_DAC:MCP4725xxx-xCH")
-		(at 158.75 29.21 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "8c059add-b124-4182-9ba0-869a9ca852f1")
-		(property "Reference" "U6"
-			(at 162.052 20.066 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "MCP4726A0"
-			(at 166.37 22.352 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
-			(at 158.75 35.56 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/22039d.pdf"
-			(at 158.75 29.21 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "12-bit Digital-to-Analog Converter, integrated EEPROM, I2C interface, SOT-23-6"
-			(at 158.75 29.21 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "a11b0ead-a958-4784-8895-5d405f497920")
-		)
-		(pin "4"
-			(uuid "c524a11f-b104-4c8a-bf12-2289a9abd471")
-		)
-		(pin "6"
-			(uuid "63b36a30-511d-4948-b72d-432e7571c0e2")
-		)
-		(pin "5"
-			(uuid "67efccf2-7f2e-4fb9-bc99-8bc3bce603ab")
-		)
-		(pin "3"
-			(uuid "8e324e84-fd87-498c-8fcc-eb263f29c3cf")
-		)
-		(pin "1"
-			(uuid "dceb61d3-6a52-4f4d-b339-1d8ce4d3cff8")
-		)
-		(instances
-			(project ""
-				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
-					(reference "U6")
 					(unit 1)
 				)
 			)
@@ -12887,6 +12239,72 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 246.38 144.78 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "9c9ad926-39d1-4352-906e-4897e456a632")
+		(property "Reference" "#PWR072"
+			(at 246.38 151.13 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 246.38 149.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 246.38 144.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 246.38 144.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 246.38 144.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "9b513032-0adf-4b92-bdf4-badd970a5c00")
+		)
+		(instances
+			(project "vca"
+				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
+					(reference "#PWR072")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C_Polarized_Small")
 		(at 127 179.07 0)
 		(unit 1)
@@ -13364,139 +12782,6 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small_US")
-		(at 55.88 76.2 180)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "abca30f3-0502-4fd3-8567-02d20a263cb8")
-		(property "Reference" "R17"
-			(at 53.34 76.454 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "9.1k"
-			(at 58.166 74.422 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder"
-			(at 55.88 76.2 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 55.88 76.2 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Resistor, small US symbol"
-			(at 55.88 76.2 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "7ab46916-60f8-47a7-be1b-eb67facd67ce")
-		)
-		(pin "2"
-			(uuid "a8d66452-5150-4b10-99bd-5a19f1d4c9fd")
-		)
-		(instances
-			(project "vca"
-				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
-					(reference "R17")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 31.75 88.9 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "b13685e0-82d4-43d3-a18f-ee8192d88fb9")
-		(property "Reference" "#PWR022"
-			(at 31.75 95.25 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 31.75 93.98 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 31.75 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 31.75 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 31.75 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "d3a77e7c-db3c-4bf7-b7c0-e5cd3167880a")
-		)
-		(instances
-			(project "vca"
-				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
-					(reference "#PWR022")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R_Small_US")
 		(at 176.53 68.58 180)
 		(unit 1)
 		(exclude_from_sim no)
@@ -13696,79 +12981,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:Crystal_GND24_Small")
-		(at 177.8 110.49 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "b67f5d74-3cf1-49a4-8469-d4cf1b306bbf")
-		(property "Reference" "Y1"
-			(at 170.18 107.188 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "48MHz"
-			(at 168.656 109.22 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm_HandSoldering"
-			(at 177.8 110.49 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 177.8 110.49 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Four pin crystal, GND on pins 2 and 4, small symbol"
-			(at 177.8 110.49 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "4"
-			(uuid "e3c913d9-4c1f-49e2-9af3-53fd4559f7b0")
-		)
-		(pin "2"
-			(uuid "9fcaf8d0-3f01-48a8-a585-0af79698f46a")
-		)
-		(pin "1"
-			(uuid "b590b9a8-c319-46f7-9610-cc714db40c03")
-		)
-		(pin "3"
-			(uuid "017bb14a-a260-4f27-bd62-2f5d2d78c741")
-		)
-		(instances
-			(project ""
-				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
-					(reference "Y1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 110.49 139.7 0)
 		(mirror y)
@@ -13919,72 +13131,6 @@
 			(project ""
 				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
 					(reference "U9")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 55.88 88.9 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "bab6373d-7bd2-43a1-83d0-4954adf4a359")
-		(property "Reference" "#PWR021"
-			(at 55.88 95.25 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 55.88 93.98 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 55.88 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 55.88 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 55.88 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "9b617d54-d08e-40f6-8bb0-0a99a76dd75e")
-		)
-		(instances
-			(project "vca"
-				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
-					(reference "#PWR021")
 					(unit 1)
 				)
 			)
@@ -14288,85 +13434,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Analog_DAC:MCP4725xxx-xCH")
-		(at 158.75 57.15 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "c9817d69-980d-48db-aea7-028aa115f6b0")
-		(property "Reference" "U7"
-			(at 163.068 47.752 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "MCP4726A1"
-			(at 166.878 50.546 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
-			(at 158.75 63.5 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/22039d.pdf"
-			(at 158.75 57.15 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "12-bit Digital-to-Analog Converter, integrated EEPROM, I2C interface, SOT-23-6"
-			(at 158.75 57.15 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "6"
-			(uuid "622b0668-651d-4bef-b804-ee3be0653516")
-		)
-		(pin "2"
-			(uuid "ca8ad789-1893-4222-8bf3-d37a7da79364")
-		)
-		(pin "5"
-			(uuid "d66d6766-7008-4c23-afa2-be7e01708959")
-		)
-		(pin "3"
-			(uuid "9b1ecda1-bd17-46e7-af92-412b23f4e4a4")
-		)
-		(pin "1"
-			(uuid "b2e0bc5b-62e7-4957-99d6-a1434d18ccb3")
-		)
-		(pin "4"
-			(uuid "01d8fc2f-5d8c-4ffa-8111-1442d228f6ce")
-		)
-		(instances
-			(project ""
-				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
-					(reference "U7")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:R_Small_US")
 		(at 200.66 72.39 90)
 		(unit 1)
@@ -14500,6 +13567,73 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 129.54 135.89 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "ce827e03-0c88-4346-8a37-c973ad8ef55a")
+		(property "Reference" "#PWR021"
+			(at 123.19 135.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 125.73 135.8899 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 129.54 135.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 129.54 135.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 129.54 135.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "d51394f7-c1c7-4c5b-9444-20375fb73c50")
+		)
+		(instances
+			(project "vca"
+				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
+					(reference "#PWR021")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Amplifier_Operational:TL074")
 		(at 116.84 102.87 0)
 		(mirror x)
@@ -14599,6 +13733,73 @@
 				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
 					(reference "U3")
 					(unit 3)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 124.46 128.27 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "d80623e2-0eae-4cef-9063-4ad950a67a05")
+		(property "Reference" "#PWR077"
+			(at 118.11 128.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 120.65 128.2699 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 124.46 128.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 124.46 128.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 124.46 128.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "17de6498-dbb1-4849-825f-2c1021cb28a6")
+		)
+		(instances
+			(project "vca"
+				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
+					(reference "#PWR077")
+					(unit 1)
 				)
 			)
 		)
