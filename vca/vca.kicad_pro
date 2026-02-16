@@ -37,9 +37,9 @@
         "other_text_thickness": 0.15,
         "other_text_upright": false,
         "pads": {
-          "drill": 2.1,
-          "height": 4.55,
-          "width": 4.55
+          "drill": 0.0,
+          "height": 6.5,
+          "width": 4.0
         },
         "silk_line_width": 0.1,
         "silk_text_italic": false,
@@ -58,32 +58,7 @@
           "width": 0.0
         }
       ],
-      "drc_exclusions": [
-        [
-          "copper_edge_clearance|85640000|53900000|eb21f5cb-1dcc-46f8-8087-fb720c2e1787|bf436f4a-4af6-4913-9fa4-d53a38446ca4",
-          ""
-        ],
-        [
-          "copper_edge_clearance|85640000|77900000|aabf29ce-d24f-4bbb-b096-754ee35db571|f125bfa9-afa5-4585-8895-3ea1e9253b7e",
-          ""
-        ],
-        [
-          "copper_edge_clearance|93350000|53900000|0f58bb94-bc02-4490-995f-bc7796295309|8177a9da-6222-40be-b466-b4047152c43b",
-          ""
-        ],
-        [
-          "copper_edge_clearance|93350000|77900000|26e0d084-3aa2-4ae6-a36f-256c3ef4db03|3ced81a1-304c-41db-a649-116cb0a20cc0",
-          ""
-        ],
-        [
-          "silk_over_copper|98185914|127510000|c34c1f16-a36f-4f0b-9303-927b527747bb|00000000-0000-0000-0000-000000000000",
-          ""
-        ],
-        [
-          "silk_over_copper|98190000|103842697|0010adc5-e9c7-4199-918e-f1a961d5da9c|00000000-0000-0000-0000-000000000000",
-          ""
-        ]
-      ],
+      "drc_exclusions": [],
       "meta": {
         "version": 2
       },
@@ -496,7 +471,7 @@
     "classes": [
       {
         "bus_width": 12,
-        "clearance": 0.15,
+        "clearance": 0.2,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
