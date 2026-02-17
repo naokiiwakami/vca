@@ -3337,6 +3337,201 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "TactileSwitches:Tactile_Switch"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "SW"
+				(at 0 9.144 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Tactile Switch"
+				(at 1.016 6.858 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Tactile_Switches:SW4_1825910-B_TEC"
+				(at 1.27 10.414 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 1.27 7.62 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" ""
+				(at 1.27 7.62 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "Tactile_Switch_0_1"
+				(polyline
+					(pts
+						(xy -2.54 0) (xy -2.54 2.54) (xy -2.286 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.286 3.81) (xy 2.286 3.81)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center -1.778 2.54)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 3.81) (xy 0 5.588)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 1.778 2.54)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 0) (xy 2.54 2.54) (xy 2.286 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Tactile_Switch_1_1"
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 2.54 180)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "can_controllers:TCAN3413"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -4975,6 +5170,12 @@
 		(uuid "1b660f52-1da9-4bce-bb3f-ffaa14b46dd6")
 	)
 	(junction
+		(at 256.54 96.52)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1ecf6809-2b7e-4daa-a4c6-5aeac48f6b3b")
+	)
+	(junction
 		(at 44.45 173.99)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -5095,6 +5296,12 @@
 		(uuid "6e4df573-979c-4db8-bfc2-1c713c7fb326")
 	)
 	(junction
+		(at 270.51 96.52)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "755a5876-dfed-4ef0-948f-35eb69a44b63")
+	)
+	(junction
 		(at 182.88 110.49)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -5123,6 +5330,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "9a6490bf-6ec2-4ca5-8dd8-f9f0ab338def")
+	)
+	(junction
+		(at 270.51 99.06)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "9bcf4165-77e4-4986-aa82-bb47417971e7")
 	)
 	(junction
 		(at 210.82 31.75)
@@ -5165,6 +5378,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b4b7d5c0-5f50-455d-a257-2f5844cc23eb")
+	)
+	(junction
+		(at 256.54 113.03)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "bad0e650-80a0-4818-9754-4fe87995f0c4")
 	)
 	(junction
 		(at 93.98 187.96)
@@ -5219,6 +5438,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "f3bc70c0-1ba7-47d3-aa93-9c56658c9d9f")
+	)
+	(junction
+		(at 270.51 111.76)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f8e75f01-23f3-48c9-92b5-efc838458382")
 	)
 	(junction
 		(at 210.82 59.69)
@@ -5348,7 +5573,7 @@
 	)
 	(wire
 		(pts
-			(xy 261.62 109.22) (xy 261.62 106.68)
+			(xy 256.54 106.68) (xy 256.54 113.03)
 		)
 		(stroke
 			(width 0)
@@ -5668,6 +5893,16 @@
 	)
 	(wire
 		(pts
+			(xy 267.97 99.06) (xy 270.51 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "261978ac-9d61-4b58-8e52-3d7a12a2de67")
+	)
+	(wire
+		(pts
 			(xy 232.41 86.36) (xy 232.41 85.09)
 		)
 		(stroke
@@ -5868,6 +6103,16 @@
 	)
 	(wire
 		(pts
+			(xy 270.51 113.03) (xy 256.54 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3dd37945-5e6d-45a7-a4eb-23164f21af41")
+	)
+	(wire
+		(pts
 			(xy 232.41 91.44) (xy 232.41 96.52)
 		)
 		(stroke
@@ -5968,6 +6213,16 @@
 	)
 	(wire
 		(pts
+			(xy 256.54 113.03) (xy 256.54 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "51109afe-c5b6-4047-9e0e-ceace0701303")
+	)
+	(wire
+		(pts
 			(xy 124.46 128.27) (xy 142.24 128.27)
 		)
 		(stroke
@@ -5978,7 +6233,7 @@
 	)
 	(wire
 		(pts
-			(xy 261.62 96.52) (xy 261.62 101.6)
+			(xy 256.54 96.52) (xy 256.54 101.6)
 		)
 		(stroke
 			(width 0)
@@ -6198,6 +6453,16 @@
 	)
 	(wire
 		(pts
+			(xy 270.51 96.52) (xy 270.51 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "66e9ef33-5f0c-478f-ae70-c3b767829d61")
+	)
+	(wire
+		(pts
 			(xy 29.21 133.35) (xy 33.02 133.35)
 		)
 		(stroke
@@ -6278,6 +6543,26 @@
 	)
 	(wire
 		(pts
+			(xy 270.51 110.49) (xy 270.51 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "75c993f1-abf2-4af1-b222-e19988144c41")
+	)
+	(wire
+		(pts
+			(xy 267.97 100.33) (xy 267.97 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "76555173-de27-4088-b3f1-e454701f6320")
+	)
+	(wire
+		(pts
 			(xy 87.63 168.91) (xy 87.63 171.45)
 		)
 		(stroke
@@ -6305,6 +6590,16 @@
 			(type default)
 		)
 		(uuid "785064ad-185d-4e4d-a131-3fda7fb3678f")
+	)
+	(wire
+		(pts
+			(xy 270.51 99.06) (xy 270.51 100.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7a123cc5-d128-40e1-b9a4-24f3a2c046a0")
 	)
 	(wire
 		(pts
@@ -6558,6 +6853,16 @@
 	)
 	(wire
 		(pts
+			(xy 270.51 111.76) (xy 270.51 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "96ddffda-f974-4622-a8aa-296d0f9fb6f5")
+	)
+	(wire
+		(pts
 			(xy 262.89 54.61) (xy 269.24 54.61)
 		)
 		(stroke
@@ -6788,6 +7093,16 @@
 	)
 	(wire
 		(pts
+			(xy 256.54 96.52) (xy 261.62 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b901e370-b07e-4140-8f1b-3990f3e97544")
+	)
+	(wire
+		(pts
 			(xy 85.09 100.33) (xy 99.06 100.33)
 		)
 		(stroke
@@ -6998,7 +7313,7 @@
 	)
 	(wire
 		(pts
-			(xy 247.65 96.52) (xy 261.62 96.52)
+			(xy 247.65 96.52) (xy 256.54 96.52)
 		)
 		(stroke
 			(width 0)
@@ -7025,6 +7340,16 @@
 			(type default)
 		)
 		(uuid "cfcbdbae-23ba-4c42-9972-b1c8fcff3630")
+	)
+	(wire
+		(pts
+			(xy 267.97 111.76) (xy 270.51 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d044f818-04b1-4419-b3e5-1b6e58aa0aaf")
 	)
 	(wire
 		(pts
@@ -7348,6 +7673,16 @@
 	)
 	(wire
 		(pts
+			(xy 267.97 110.49) (xy 267.97 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fa599895-140e-4380-82c8-764392ea5303")
+	)
+	(wire
+		(pts
 			(xy 54.61 166.37) (xy 54.61 168.91)
 		)
 		(stroke
@@ -7435,6 +7770,16 @@
 			(justify right bottom)
 		)
 		(uuid "0d345226-9e6b-4931-9099-5deab7a5c9ab")
+	)
+	(label "DAC_OFFSET"
+		(at 170.18 57.15 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "17452181-2f7a-43f1-97a6-91bb3f2b8b76")
 	)
 	(label "FDCAN_TX"
 		(at 229.87 120.65 0)
@@ -7745,6 +8090,16 @@
 			(justify right bottom)
 		)
 		(uuid "b924f7b0-64e1-4470-8b03-517763b3d0fc")
+	)
+	(label "DAC_CV_DEPTH"
+		(at 171.45 29.21 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "ba41ac67-7d17-4c86-adf7-5bfe5bd7128d")
 	)
 	(label "CANH"
 		(at 262.89 49.53 0)
@@ -10307,6 +10662,82 @@
 			(project "vca"
 				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
 					(reference "C14")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "TactileSwitches:Tactile_Switch")
+		(at 270.51 105.41 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "576cf652-d472-4ae5-86e7-28271942e79f")
+		(property "Reference" "SW2"
+			(at 271.78 104.1399 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "RESET_SW"
+			(at 271.78 106.6799 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Tactile_Switches:Panasonic_EVQ_Q2"
+			(at 260.096 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 262.89 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 262.89 104.14 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "2"
+			(uuid "55432cf3-5b0a-4c91-ae2e-27b514774827")
+		)
+		(pin "1"
+			(uuid "2bae3106-1104-4add-bef6-45fed861f512")
+		)
+		(pin "3"
+			(uuid "18f76c7e-1fee-44fe-9ff4-fabc824d1789")
+		)
+		(pin "4"
+			(uuid "b3e40e11-216a-49e0-8b75-8320e2f9718e")
+		)
+		(instances
+			(project "vca"
+				(path "/17222739-9acc-49f2-939e-7cdc90ff8781"
+					(reference "SW2")
 					(unit 1)
 				)
 			)
@@ -13647,7 +14078,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 261.62 109.22 0)
+		(at 256.54 114.3 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13656,7 +14087,7 @@
 		(fields_autoplaced yes)
 		(uuid "c5baa4b3-6667-4675-8237-d0f641061eaa")
 		(property "Reference" "#PWR07"
-			(at 261.62 115.57 0)
+			(at 256.54 120.65 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13665,7 +14096,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 261.62 114.3 0)
+			(at 256.54 119.38 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13673,7 +14104,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 261.62 109.22 0)
+			(at 256.54 114.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13682,7 +14113,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 261.62 109.22 0)
+			(at 256.54 114.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13691,7 +14122,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 261.62 109.22 0)
+			(at 256.54 114.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14841,7 +15272,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 261.62 104.14 180)
+		(at 256.54 104.14 180)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -14849,7 +15280,7 @@
 		(dnp no)
 		(uuid "fcead98c-5e00-4955-a46d-1f4eb63a4cc0")
 		(property "Reference" "C7"
-			(at 267.208 102.87 0)
+			(at 262.128 102.87 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14858,7 +15289,7 @@
 			)
 		)
 		(property "Value" "10u"
-			(at 268.224 106.426 0)
+			(at 263.144 106.426 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14867,7 +15298,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
-			(at 261.62 104.14 0)
+			(at 256.54 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14876,7 +15307,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 261.62 104.14 0)
+			(at 256.54 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14885,7 +15316,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor, small symbol"
-			(at 261.62 104.14 0)
+			(at 256.54 104.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
