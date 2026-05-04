@@ -215,7 +215,7 @@ async fn main(spawner: Spawner) {
     let uid = get_uid();
     let name = get_name().await;
 
-    let a3_config = Analog3Config::new(MODULE_TYPE_HUMPS, uid, name.as_str());
+    let a3_config = Analog3Config::new(MODULE_TYPE_AMPS_REV2, uid, name.as_str());
     analog3::start(
         a3_config,
         vca_resources.can,

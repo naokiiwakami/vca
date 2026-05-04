@@ -5,7 +5,7 @@ use analog3::{
     addresses_common::*,
     definitions::*,
     mcp47x6::{self, Mcp47x6},
-    rng::{self, LocalRng, make_local_rng},
+    rng::{self, make_local_rng},
     storage::{self, load_string, load_u8, load_u16, load_u16_or_default, load_u32},
     utils::BackoffBlinker,
 };
@@ -13,7 +13,7 @@ use core::future::pending;
 use core::sync::atomic::{AtomicU32, Ordering};
 use defmt::{debug, warn};
 use embassy_executor::Spawner;
-use embassy_futures::select::{Either, select};
+use embassy_futures::select::{Either3, select3};
 use embassy_stm32::{
     flash::Error,
     i2c::{I2c, Master},
@@ -142,16 +142,19 @@ impl Vca {
         self.dac_offset.update(&mut self.i2c, 0x8000).await.unwrap();
 
         let prop_request_receiver = analog3::get_prop_request_receiver();
+        let forwarder_receiver = analog3::get_forwarder_receiver();
         let mut reader_info_receiver = get_reader_info_receiver().await;
         loop {
-            match select(
+            match select3(
                 prop_request_receiver.receive(),
+                forwarder_receiver.receive(),
                 reader_info_receiver.changed(),
             )
             .await
             {
-                Either::First(request) => self.config.handle_request(request),
-                Either::Second(reader_info) => self.update(reader_info).await,
+                Either3::First(request) => self.config.handle_request(request),
+                Either3::Second(_) => {} // read and drop
+                Either3::Third(reader_info) => self.update(reader_info).await,
             }
         }
     }
