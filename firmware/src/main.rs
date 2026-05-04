@@ -5,7 +5,7 @@ mod addresses;
 mod definitions;
 mod vca;
 // mod envelope_generator;
-// mod input_reader;
+mod input_reader;
 mod patch_controller;
 mod utils;
 
@@ -29,8 +29,9 @@ use embassy_stm32::time::Hertz;
 use embassy_stm32::timer::qei::{self, Qei};
 use embassy_stm32::{Peripherals, bind_interrupts, interrupt};
 use embassy_time::Timer;
-
 use {defmt_rtt as _, panic_probe as _};
+
+use crate::input_reader::AdcResources;
 
 bind_interrupts!(struct CanIrqs {
     FDCAN1_IT0 => can::IT0InterruptHandler<peripherals::FDCAN1>;
@@ -74,7 +75,7 @@ struct VcaResources {
     patch_ind_green: Output<'static>,
     flash: Flash<'static, Blocking>,
     i2c: I2c<'static, Async, Master>,
-    adc: Adc<'static, ADC1>,
+    adc_resources: AdcResources,
 }
 
 async fn setup_peripherals(p: Peripherals) -> VcaResources {
@@ -142,6 +143,15 @@ async fn setup_peripherals(p: Peripherals) -> VcaResources {
     // ADC
     let mut adc = Adc::new(p.ADC1, Resolution::Bits12);
     let _vref_channel = adc.enable_vrefint();
+    let dma = p.DMA1_CH1;
+    let cv_depth = p.PA0;
+    let offset = p.PA1;
+    let adc_resources = AdcResources {
+        adc,
+        dma,
+        cv_depth,
+        offset,
+    };
 
     VcaResources {
         can,
@@ -153,7 +163,7 @@ async fn setup_peripherals(p: Peripherals) -> VcaResources {
         patch_ind_red,
         flash,
         i2c,
-        adc,
+        adc_resources,
     }
 }
 
@@ -185,7 +195,7 @@ async fn main(spawner: Spawner) {
     let mut eg_resources = setup_peripherals(p).await;
 
     // seed the PRNG from the internal temperature sensor
-    let initial_values = generate_rng_initial_values(&mut eg_resources.adc).await;
+    let initial_values = generate_rng_initial_values(&mut eg_resources.adc_resources.adc).await;
     rng::init(initial_values);
 
     // start the modules
@@ -197,6 +207,8 @@ async fn main(spawner: Spawner) {
         eg_resources.patch_ind_red,
         eg_resources.patch_ind_green,
     );
+
+    input_reader::start(spawner, eg_resources.adc_resources).await;
 
     vca::start(spawner).await;
 

@@ -1,14 +1,18 @@
+mod config;
+
 use analog3::{
     self, IndicatorRequest,
     addresses_common::*,
     definitions::*,
     rng::{self, LocalRng, make_local_rng},
     storage::{self, load_string, load_u8, load_u16, load_u16_or_default, load_u32},
+    utils::BackoffBlinker,
 };
 use core::future::pending;
 use core::sync::atomic::{AtomicU32, Ordering};
 use defmt::{debug, warn};
 use embassy_executor::Spawner;
+use embassy_futures::select::{Either, select};
 use embassy_stm32::{flash::Error, gpio::Output, interrupt, mode::Blocking, pac};
 use embassy_sync::{
     blocking_mutex::raw::ThreadModeRawMutex,
@@ -20,9 +24,13 @@ use embassy_sync::{
 use embassy_time::{Duration, Instant, Timer};
 use heapless::String;
 
-use crate::patch_controller::{
-    LedColor, PatchControllerRequest, get_patch_controller_request_sender,
+use crate::{
+    input_reader::get_reader_info_receiver,
+    patch_controller::{LedColor, PatchControllerRequest, get_patch_controller_request_sender},
+    vca::config::run_config,
 };
+
+use self::config::VcaConfig;
 
 static SIGNAL_STORAGE: Signal<ThreadModeRawMutex, Result<Value, Error>> = Signal::new();
 
@@ -77,27 +85,56 @@ pub async fn get_name() -> String<A3_MAX_PROP_DATA_SIZE> {
 
 pub async fn start(spawner: Spawner) {
     defmt::debug!("VCA started");
-    retrieve_stored_config().await;
-    spawner.spawn(run_vca().unwrap());
+    let mut config = VcaConfig::new();
+    retrieve_stored_config(&mut config).await;
+    // spawner.spawn(run_config().unwrap());
+    spawner.spawn(run_vca(config).unwrap());
 }
 
-async fn retrieve_stored_config() {
+async fn retrieve_stored_config(_config: &mut VcaConfig) {
     load_uid().await;
     load_name().await;
 }
 
 #[embassy_executor::task]
-async fn run_vca() {
+async fn run_vca(config: VcaConfig) {
+    let mut vca = Vca::new(config);
     splash_screen().await;
     analog3::start_operation().await;
-    pending::<()>().await;
+    vca.run().await;
+    // pending::<()>().await;
+}
+
+struct Vca {
+    pub config: VcaConfig,
+}
+
+impl Vca {
+    pub fn new(config: VcaConfig) -> Self {
+        Self { config }
+    }
+
+    pub async fn run(&mut self) {
+        let prop_request_receiver = analog3::get_prop_request_receiver();
+        let mut reader_info_receiver = get_reader_info_receiver().await;
+        loop {
+            match select(
+                prop_request_receiver.receive(),
+                reader_info_receiver.changed(),
+            )
+            .await
+            {
+                Either::First(request) => self.config.handle_request(request),
+                Either::Second(reader_info) => self.config.translate(reader_info),
+            }
+        }
+    }
 }
 
 async fn splash_screen() {
     let rng = make_local_rng();
-    let mut a3_blinker = InitialBlinker::new(&rng);
-    let mut patch_controller_blinker = InitialBlinker::new(&rng);
-    let start = Instant::now();
+    let mut a3_blinker = BackoffBlinker::new(&rng, 5);
+    let mut patch_controller_blinker = BackoffBlinker::new(&rng, 5);
     let pc_request_sender = get_patch_controller_request_sender();
     let a3_request_sender = analog3::get_indicator_request_sender();
     while patch_controller_blinker.remaining > 0 || a3_blinker.remaining > 0 {
@@ -132,55 +169,4 @@ async fn splash_screen() {
         }
     }
     Timer::after_millis(300).await;
-}
-
-/// Controls initial blink
-struct InitialBlinker<'a> {
-    rng: &'a LocalRng,
-    last_lit: Instant,
-    interval_c: u64,
-    interval: Duration,
-    pub remaining: usize,
-    pub index: usize,
-    pub turn_on: bool,
-}
-
-impl<'a> InitialBlinker<'a> {
-    pub fn new(rng: &'a LocalRng) -> Self {
-        let interval_c = 100;
-        let interval = Duration::from_millis(rng.random_u64() % interval_c + interval_c / 2);
-        Self {
-            rng,
-            last_lit: Instant::now(),
-            interval_c,
-            interval,
-            remaining: 5,
-            index: 0,
-            turn_on: false,
-        }
-    }
-
-    /// Checks whether it's time to do any blinking action.
-    /// The user should check properties `turn_on` and `index` to determine what to do.
-    /// If `turn_on` is true, the user should turn on an indicator LED for the `index`.
-    pub fn check(&mut self) -> bool {
-        if self.remaining > 0 && self.last_lit.elapsed() >= self.interval {
-            if self.turn_on {
-                self.turn_on = false;
-                self.interval = Duration::from_millis(
-                    self.rng.random_u64() % self.interval_c + self.interval_c / 2,
-                );
-                self.remaining -= 1;
-                return true;
-            } else {
-                self.turn_on = true;
-                self.index = (self.rng.random_u64() % 2) as usize;
-                self.interval_c = self.interval_c * 3 / 2;
-                self.interval = Duration::from_millis(30);
-                self.last_lit = Instant::now();
-                return true;
-            }
-        }
-        false
-    }
 }
