@@ -201,16 +201,17 @@ async fn main(spawner: Spawner) {
     // start the modules
     storage::start(spawner, vca_resources.flash).await;
 
-    patch_controller::start(
+    let calibration_enabled = patch_controller::start(
         spawner,
         vca_resources.patch_button,
         vca_resources.patch_ind_red,
         vca_resources.patch_ind_green,
-    );
+    )
+    .await;
 
     input_reader::start(spawner, vca_resources.adc_resources).await;
 
-    vca::start(spawner, vca_resources.i2c).await;
+    vca::start(spawner, vca_resources.i2c, calibration_enabled).await;
 
     let uid = get_uid();
     let name = get_name().await;

@@ -23,18 +23,19 @@ use embassy_sync::{
     blocking_mutex::raw::ThreadModeRawMutex,
     channel::{self, Channel},
     mutex::Mutex,
-    pubsub::{self, PubSubChannel},
     signal::Signal,
 };
 use embassy_time::Timer;
 use heapless::String;
 
 use crate::{
+    addresses::ADDR_OFFSET_ZERO_POINT,
     input_reader::{InputReaderInfo, get_reader_info_receiver},
-    patch_controller::{LedColor, PatchControllerRequest, get_patch_controller_request_sender},
 };
 
 use self::config::VcaConfig;
+
+static CHANNEL_CALIB: Channel<ThreadModeRawMutex, CalibRequest, 8> = Channel::new();
 
 static SIGNAL_STORAGE: Signal<ThreadModeRawMutex, Result<Value, Error>> = Signal::new();
 
@@ -59,6 +60,10 @@ async fn load_uid() {
 
 pub fn get_uid() -> u32 {
     UID.load(Ordering::Relaxed)
+}
+
+pub fn get_calib_request_sender() -> channel::Sender<'static, ThreadModeRawMutex, CalibRequest, 8> {
+    CHANNEL_CALIB.sender()
 }
 
 /// Loads name of this module from the flash memory. If the name is not determined yet,
@@ -87,12 +92,12 @@ pub async fn get_name() -> String<A3_MAX_PROP_DATA_SIZE> {
     name
 }
 
-pub async fn start(spawner: Spawner, i2c: I2c<'static, Async, Master>) {
+pub async fn start(spawner: Spawner, i2c: I2c<'static, Async, Master>, calibration_enabled: bool) {
     defmt::debug!("VCA started");
     let mut config = VcaConfig::new();
     retrieve_stored_config(&mut config).await;
-    // spawner.spawn(run_config().unwrap());
-    spawner.spawn(run_vca(config, i2c).unwrap());
+    let vca = Vca::new(config, i2c);
+    spawner.spawn(run_vca(vca, calibration_enabled).unwrap());
 }
 
 async fn retrieve_stored_config(_config: &mut VcaConfig) {
@@ -101,12 +106,12 @@ async fn retrieve_stored_config(_config: &mut VcaConfig) {
 }
 
 #[embassy_executor::task]
-async fn run_vca(config: VcaConfig, i2c: I2c<'static, Async, Master>) {
-    let mut vca = Vca::new(config, i2c);
-    splash_screen().await;
-    analog3::start_operation().await;
+async fn run_vca(mut vca: Vca, calibration_enabled: bool) {
+    vca.initialize().await;
+    if calibration_enabled {
+        vca.run_calib().await;
+    }
     vca.run().await;
-    // pending::<()>().await;
 }
 
 struct Vca {
@@ -114,6 +119,7 @@ struct Vca {
     i2c: I2c<'static, Async, Master>,
     pub dac_cv_depth: Mcp47x6,
     pub dac_offset: Mcp47x6,
+    pub offset_zero_point: u16,
 }
 
 impl Vca {
@@ -126,10 +132,12 @@ impl Vca {
             i2c,
             dac_cv_depth,
             dac_offset,
+            offset_zero_point: 0x8000,
         }
     }
 
-    pub async fn run(&mut self) {
+    pub async fn initialize(&mut self) {
+        self.load_offset_zero_point().await;
         self.dac_cv_depth
             .initialize(&mut self.i2c, Default::default())
             .await
@@ -140,7 +148,54 @@ impl Vca {
             .unwrap();
         self.dac_cv_depth.update(&mut self.i2c, 0).await.unwrap();
         self.dac_offset.update(&mut self.i2c, 0x8000).await.unwrap();
+    }
 
+    async fn load_offset_zero_point(&mut self) {
+        let mut zero_point = load_u16(ADDR_OFFSET_ZERO_POINT, &SIGNAL_STORAGE).await;
+        if zero_point == u16::MAX {
+            zero_point = 0x8000;
+        }
+        self.offset_zero_point = zero_point;
+    }
+
+    async fn save_offset_zero_point(&mut self) {
+        storage::save(
+            ADDR_OFFSET_ZERO_POINT,
+            Value::U16(self.offset_zero_point),
+            &SIGNAL_STORAGE,
+        )
+        .await
+        .unwrap();
+    }
+
+    pub async fn run_calib(&mut self) {
+        let calib_request_receiver = CHANNEL_CALIB.receiver();
+        let forwarder_receiver = analog3::get_forwarder_receiver();
+        let mut reader_info_receiver = get_reader_info_receiver().await;
+        loop {
+            match select3(
+                calib_request_receiver.receive(),
+                forwarder_receiver.receive(),
+                reader_info_receiver.changed(),
+            )
+            .await
+            {
+                Either3::First(request) => match request {
+                    CalibRequest::SetZeroPoint(value) => {
+                        self.offset_zero_point = value;
+                    }
+                    CalibRequest::Smash => {
+                        self.save_offset_zero_point().await;
+                        break;
+                    }
+                },
+                Either3::Second(_) => {}
+                Either3::Third(reader_info) => self.update(reader_info).await,
+            }
+        }
+    }
+
+    pub async fn run(&mut self) {
         let prop_request_receiver = analog3::get_prop_request_receiver();
         let forwarder_receiver = analog3::get_forwarder_receiver();
         let mut reader_info_receiver = get_reader_info_receiver().await;
@@ -164,48 +219,14 @@ impl Vca {
             .update(&mut self.i2c, reader_info.cv_depth)
             .await
             .unwrap();
-        let offset = (reader_info.offset as i32 + 0x8000).clamp(0, u16::MAX as i32) as u16;
+        let offset = (reader_info.offset as i32 + self.offset_zero_point as i32)
+            .clamp(0, u16::MAX as i32) as u16;
         self.dac_offset.update(&mut self.i2c, offset).await.unwrap();
         self.config.translate(reader_info);
     }
 }
 
-async fn splash_screen() {
-    let rng = make_local_rng();
-    let mut a3_blinker = BackoffBlinker::new(&rng, 5);
-    let mut patch_controller_blinker = BackoffBlinker::new(&rng, 5);
-    let pc_request_sender = get_patch_controller_request_sender();
-    let a3_request_sender = analog3::get_indicator_request_sender();
-    while patch_controller_blinker.remaining > 0 || a3_blinker.remaining > 0 {
-        Timer::after_millis(1).await;
-        if patch_controller_blinker.check() {
-            pc_request_sender
-                .send(PatchControllerRequest::OperateIndicator {
-                    led_color: if patch_controller_blinker.index == 0 {
-                        LedColor::Red
-                    } else {
-                        LedColor::Green
-                    },
-                    is_high: patch_controller_blinker.turn_on,
-                })
-                .await;
-        }
-        if a3_blinker.check() {
-            let request = if a3_blinker.turn_on {
-                if a3_blinker.index == 0 {
-                    IndicatorRequest::SetRedLed
-                } else {
-                    IndicatorRequest::SetBlueLed
-                }
-            } else {
-                if a3_blinker.index == 0 {
-                    IndicatorRequest::ResetRedLed
-                } else {
-                    IndicatorRequest::ResetBlueLed
-                }
-            };
-            a3_request_sender.send(request).await;
-        }
-    }
-    Timer::after_millis(300).await;
+pub enum CalibRequest {
+    SetZeroPoint(u16),
+    Smash,
 }

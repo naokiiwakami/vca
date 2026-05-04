@@ -1,23 +1,38 @@
+use analog3::{IndicatorRequest, rng::make_local_rng, utils::BackoffBlinker};
 use embassy_executor::Spawner;
-use embassy_stm32::gpio::{Input, Output};
+use embassy_stm32::gpio::{Input, Level, Output};
 use embassy_sync::{
     blocking_mutex::raw::ThreadModeRawMutex,
     channel::{self, Channel},
     signal::Signal,
 };
-use embassy_time::Timer;
+use embassy_time::{Duration, Instant, Timer};
+
+use crate::{
+    definitions::Reply,
+    input_reader::{InputReaderRequest, get_reader_info_receiver, get_reader_request_sender},
+    vca::{CalibRequest, get_calib_request_sender},
+};
 
 static CHANNEL_PATCH_CONTROLLER: Channel<ThreadModeRawMutex, PatchControllerRequest, 2> =
     Channel::new();
 
-pub fn start(
+static SIGNAL_REPLY: Signal<ThreadModeRawMutex, Reply> = Signal::new();
+
+pub async fn start(
     spawner: Spawner,
     button: Input<'static>,
     ind_red: Output<'static>,
     ind_green: Output<'static>,
-) {
-    let patch_controller = PatchController::new(button, ind_red, ind_green);
-    spawner.spawn(run_patch_controller(patch_controller).unwrap());
+) -> bool {
+    if button.is_low() {
+        spawner.spawn(run_calibrator(spawner, button, ind_red, ind_green).unwrap());
+        true
+    } else {
+        spawner.spawn(run_patch_controller(button, ind_red, ind_green).unwrap());
+        spawner.spawn(splash_screen().unwrap());
+        false
+    }
 }
 
 pub async fn diagnose_leds(reply: &'static Signal<ThreadModeRawMutex, ()>) {
@@ -60,7 +75,87 @@ pub enum PatchControllerRequest {
 }
 
 #[embassy_executor::task]
-async fn run_patch_controller(mut patch_controller: PatchController) {
+async fn run_calibrator(
+    spawner: Spawner,
+    button: Input<'static>,
+    mut ind_red: Output<'static>,
+    mut ind_green: Output<'static>,
+) {
+    ind_red.set_high();
+    while button.is_low() {
+        Timer::after_millis(10).await;
+    }
+    ind_green.set_high();
+
+    calib_pot_center(&button, &mut ind_red, &mut ind_green).await;
+    calib_offset_zero_point(&button, &mut ind_red, &mut ind_green).await;
+
+    spawner.spawn(run_patch_controller(button, ind_red, ind_green).unwrap());
+}
+
+async fn calib_pot_center(
+    button: &Input<'static>,
+    ind_red: &mut Output<'static>,
+    ind_green: &mut Output<'static>,
+) {
+    let mut last_blink = Instant::now();
+    let interval = Duration::from_millis(150);
+    let mut last_button = button.get_level();
+    loop {
+        Timer::after_millis(10).await;
+        if last_blink.elapsed() > interval {
+            ind_red.toggle();
+            ind_green.toggle();
+            last_blink = Instant::now();
+        }
+        let current_button = button.get_level();
+        if matches!(last_button, Level::Low) && matches!(current_button, Level::High) {
+            ind_red.set_high();
+            ind_green.set_low();
+            let sender = get_reader_request_sender();
+            sender
+                .send(InputReaderRequest::CalibratePotCenter {
+                    reply: &SIGNAL_REPLY,
+                })
+                .await;
+            SIGNAL_REPLY.wait().await;
+            break;
+        }
+        last_button = current_button;
+    }
+    ind_red.set_low();
+    ind_green.set_low();
+    for _ in 0..12 {
+        ind_red.toggle();
+        Timer::after_millis(70).await;
+    }
+}
+
+async fn calib_offset_zero_point(
+    button: &Input<'static>,
+    ind_red: &mut Output<'static>,
+    ind_green: &mut Output<'static>,
+) {
+    let request_sender = get_calib_request_sender();
+
+    let mut low = 0x7000;
+    let mut high = 0x9000;
+    let mut center = 0x8000;
+
+    while low < high {
+        request_sender
+            .send(CalibRequest::SetZeroPoint(center))
+            .await;
+    }
+}
+
+#[embassy_executor::task]
+async fn run_patch_controller(
+    button: Input<'static>,
+    ind_red: Output<'static>,
+    ind_green: Output<'static>,
+) {
+    let mut patch_controller = PatchController::new(button, ind_red, ind_green);
     patch_controller.run().await;
 }
 
@@ -146,4 +241,46 @@ impl PatchController {
             Timer::after_millis(10).await;
         }
     }
+}
+
+#[embassy_executor::task]
+async fn splash_screen() {
+    let rng = make_local_rng();
+    let mut a3_blinker = BackoffBlinker::new(&rng, 5);
+    let mut patch_controller_blinker = BackoffBlinker::new(&rng, 5);
+    let pc_request_sender = get_patch_controller_request_sender();
+    let a3_request_sender = analog3::get_indicator_request_sender();
+    while patch_controller_blinker.remaining > 0 || a3_blinker.remaining > 0 {
+        Timer::after_millis(1).await;
+        if patch_controller_blinker.check() {
+            pc_request_sender
+                .send(PatchControllerRequest::OperateIndicator {
+                    led_color: if patch_controller_blinker.index == 0 {
+                        LedColor::Red
+                    } else {
+                        LedColor::Green
+                    },
+                    is_high: patch_controller_blinker.turn_on,
+                })
+                .await;
+        }
+        if a3_blinker.check() {
+            let request = if a3_blinker.turn_on {
+                if a3_blinker.index == 0 {
+                    IndicatorRequest::SetRedLed
+                } else {
+                    IndicatorRequest::SetBlueLed
+                }
+            } else {
+                if a3_blinker.index == 0 {
+                    IndicatorRequest::ResetRedLed
+                } else {
+                    IndicatorRequest::ResetBlueLed
+                }
+            };
+            a3_request_sender.send(request).await;
+        }
+    }
+    Timer::after_millis(300).await;
+    analog3::start_operation().await;
 }

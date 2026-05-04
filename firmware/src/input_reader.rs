@@ -21,7 +21,7 @@ use embassy_sync::{
 };
 use embassy_time::Timer;
 
-use crate::{addresses::ADDR_OFFSET_ZERO_POINT, definitions::Reply};
+use crate::{addresses::ADDR_OFFSET_POT_CENTER, definitions::Reply};
 
 bind_interrupts!(struct Irqs {
     DMA1_CHANNEL1 => dma::InterruptHandler<DMA1_CH1>;
@@ -67,7 +67,7 @@ impl InputReaderInfo {
 }
 
 pub enum InputReaderRequest {
-    SmashForOffsetZeroPoint {
+    CalibratePotCenter {
         reply: &'static Signal<ThreadModeRawMutex, Reply>,
     },
 }
@@ -137,8 +137,8 @@ impl InputReader {
             match select(Timer::after_millis(1), request_receiver.receive()).await {
                 Either::First(()) => {}
                 Either::Second(request) => match request {
-                    InputReaderRequest::SmashForOffsetZeroPoint { reply } => {
-                        self.set_offset_zero_point(self.offset, true).await;
+                    InputReaderRequest::CalibratePotCenter { reply } => {
+                        self.calibrate_offset_zero_point().await;
                         reply.signal(Reply::Void);
                     }
                 },
@@ -190,19 +190,25 @@ impl InputReader {
         let offset = (self.offset as i32 - self.offset_zero_point as i32)
             .clamp(i16::MIN as i32, i16::MAX as i32) as i16;
 
+        // debug!("cv_depth={:#x}, offset={}", cv_depth, offset);
         (cv_depth, offset)
     }
 
-    async fn set_offset_zero_point(&mut self, zero_point: u16, save: bool) {
-        debug!("SetOffsetZeroPoint received: {:#x}", zero_point);
-        self.offset_zero_point = zero_point;
-        if save {
-            self.save_offset_zero_point().await;
+    async fn calibrate_offset_zero_point(&mut self) {
+        self.offset_zero_point = DEFAULT_OFFSET_ZERO_POINT;
+        let mut acc: i32 = 0;
+        for _ in 0..16 {
+            let (_cv_depth, offset) = self.run_adc().await;
+            acc += offset as i32;
+            Timer::after_millis(100).await;
         }
+        let zero_point = ((acc / 16) + DEFAULT_OFFSET_ZERO_POINT as i32) as u16;
+        self.offset_zero_point = zero_point;
+        self.save_offset_zero_point().await;
     }
 
     pub async fn load_offset_zero_point(&mut self) {
-        let zero_point = load_u16(ADDR_OFFSET_ZERO_POINT, &SIGNAL_STORAGE).await;
+        let zero_point = load_u16(ADDR_OFFSET_POT_CENTER, &SIGNAL_STORAGE).await;
         self.offset_zero_point = if zero_point == u16::MAX {
             DEFAULT_OFFSET_ZERO_POINT
         } else {
@@ -212,7 +218,7 @@ impl InputReader {
 
     async fn save_offset_zero_point(&mut self) {
         storage::save(
-            ADDR_OFFSET_ZERO_POINT,
+            ADDR_OFFSET_POT_CENTER,
             Value::U16(self.offset_zero_point),
             &SIGNAL_STORAGE,
         )

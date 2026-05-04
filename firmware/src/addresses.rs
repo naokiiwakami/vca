@@ -5,7 +5,8 @@ const CALIBRATION_PARAMETER_ADDRESS_RANGE: u16 = 0x20; // we have quota of 32 by
 const SAVED_CONFIG_BASE: u16 = A3_ADDR_MODULE_SPECIFIC_BASE + CALIBRATION_PARAMETER_ADDRESS_RANGE;
 
 // calibration parameters /////////////////////////////////////////
-pub const ADDR_OFFSET_ZERO_POINT: u16 = A3_ADDR_MODULE_SPECIFIC_BASE; // U16 -> i16
+pub const ADDR_OFFSET_POT_CENTER: u16 = A3_ADDR_MODULE_SPECIFIC_BASE; // I16
+pub const ADDR_OFFSET_ZERO_POINT: u16 = ADDR_OFFSET_POT_CENTER + 2; // U16
 // ensure the last address is within the allocated area.
 const _: () = {
     assert!(ADDR_OFFSET_ZERO_POINT + 2 <= SAVED_CONFIG_BASE);
