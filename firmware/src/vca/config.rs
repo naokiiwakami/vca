@@ -144,7 +144,7 @@ impl VcaConfig {
 
     /// Translates data from the input reader into the config values.
     pub fn translate(&mut self, reader_info: InputReaderInfo) {
-        defmt::debug!(
+        defmt::trace!(
             "cv_depth: {:#x}, offset: {}",
             reader_info.cv_depth,
             reader_info.offset

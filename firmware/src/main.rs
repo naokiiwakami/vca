@@ -22,13 +22,10 @@ use embassy_stm32::flash::{self, Blocking, Flash};
 use embassy_stm32::gpio::{Input, Level, Output, Pull, Speed};
 use embassy_stm32::i2c::{self, I2c, Master};
 use embassy_stm32::mode::Async;
-use embassy_stm32::pac;
 use embassy_stm32::peripherals::{self, ADC1, TIM3};
 use embassy_stm32::rcc::{Hse, HseMode, Sysclk};
 use embassy_stm32::time::Hertz;
-use embassy_stm32::timer::qei::{self, Qei};
 use embassy_stm32::{Peripherals, bind_interrupts, interrupt};
-use embassy_time::Timer;
 use {defmt_rtt as _, panic_probe as _};
 
 use crate::input_reader::AdcResources;
@@ -131,6 +128,9 @@ async fn setup_peripherals(p: Peripherals) -> VcaResources {
     let i2c = {
         let mut i2c_config = i2c::Config::default();
         i2c_config.frequency = Hertz(400_000);
+        i2c_config.scl_pullup = true;
+        i2c_config.sda_pullup = true;
+        i2c_config.gpio_speed = Speed::High;
 
         let i2c_peri = p.I2C1;
         let scl = p.PB8;
@@ -192,25 +192,25 @@ async fn generate_rng_initial_values(adc: &mut Adc<'static, ADC1>) -> (u16, u16,
 #[embassy_executor::main]
 async fn main(spawner: Spawner) {
     let p = init().await;
-    let mut eg_resources = setup_peripherals(p).await;
+    let mut vca_resources = setup_peripherals(p).await;
 
     // seed the PRNG from the internal temperature sensor
-    let initial_values = generate_rng_initial_values(&mut eg_resources.adc_resources.adc).await;
+    let initial_values = generate_rng_initial_values(&mut vca_resources.adc_resources.adc).await;
     rng::init(initial_values);
 
     // start the modules
-    storage::start(spawner, eg_resources.flash).await;
+    storage::start(spawner, vca_resources.flash).await;
 
     patch_controller::start(
         spawner,
-        eg_resources.patch_button,
-        eg_resources.patch_ind_red,
-        eg_resources.patch_ind_green,
+        vca_resources.patch_button,
+        vca_resources.patch_ind_red,
+        vca_resources.patch_ind_green,
     );
 
-    input_reader::start(spawner, eg_resources.adc_resources).await;
+    input_reader::start(spawner, vca_resources.adc_resources).await;
 
-    vca::start(spawner).await;
+    vca::start(spawner, vca_resources.i2c).await;
 
     let uid = get_uid();
     let name = get_name().await;
@@ -218,16 +218,16 @@ async fn main(spawner: Spawner) {
     let a3_config = Analog3Config::new(MODULE_TYPE_HUMPS, uid, name.as_str());
     analog3::start(
         a3_config,
-        eg_resources.can,
-        eg_resources.ind_a3_red,
-        eg_resources.ind_a3_blue,
+        vca_resources.can,
+        vca_resources.ind_a3_red,
+        vca_resources.ind_a3_blue,
         spawner,
     )
     .await;
 
     // all modules have started, enable the CAN transceiver
     debug!("Enabling CAN");
-    eg_resources.can_stb.set_low();
+    vca_resources.can_stb.set_low();
 
     pending::<()>().await;
 }

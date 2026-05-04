@@ -4,6 +4,7 @@ use analog3::{
     self, IndicatorRequest,
     addresses_common::*,
     definitions::*,
+    mcp47x6::{self, Mcp47x6},
     rng::{self, LocalRng, make_local_rng},
     storage::{self, load_string, load_u8, load_u16, load_u16_or_default, load_u32},
     utils::BackoffBlinker,
@@ -13,7 +14,11 @@ use core::sync::atomic::{AtomicU32, Ordering};
 use defmt::{debug, warn};
 use embassy_executor::Spawner;
 use embassy_futures::select::{Either, select};
-use embassy_stm32::{flash::Error, gpio::Output, interrupt, mode::Blocking, pac};
+use embassy_stm32::{
+    flash::Error,
+    i2c::{I2c, Master},
+    mode::Async,
+};
 use embassy_sync::{
     blocking_mutex::raw::ThreadModeRawMutex,
     channel::{self, Channel},
@@ -21,13 +26,12 @@ use embassy_sync::{
     pubsub::{self, PubSubChannel},
     signal::Signal,
 };
-use embassy_time::{Duration, Instant, Timer};
+use embassy_time::Timer;
 use heapless::String;
 
 use crate::{
-    input_reader::get_reader_info_receiver,
+    input_reader::{InputReaderInfo, get_reader_info_receiver},
     patch_controller::{LedColor, PatchControllerRequest, get_patch_controller_request_sender},
-    vca::config::run_config,
 };
 
 use self::config::VcaConfig;
@@ -83,12 +87,12 @@ pub async fn get_name() -> String<A3_MAX_PROP_DATA_SIZE> {
     name
 }
 
-pub async fn start(spawner: Spawner) {
+pub async fn start(spawner: Spawner, i2c: I2c<'static, Async, Master>) {
     defmt::debug!("VCA started");
     let mut config = VcaConfig::new();
     retrieve_stored_config(&mut config).await;
     // spawner.spawn(run_config().unwrap());
-    spawner.spawn(run_vca(config).unwrap());
+    spawner.spawn(run_vca(config, i2c).unwrap());
 }
 
 async fn retrieve_stored_config(_config: &mut VcaConfig) {
@@ -97,8 +101,8 @@ async fn retrieve_stored_config(_config: &mut VcaConfig) {
 }
 
 #[embassy_executor::task]
-async fn run_vca(config: VcaConfig) {
-    let mut vca = Vca::new(config);
+async fn run_vca(config: VcaConfig, i2c: I2c<'static, Async, Master>) {
+    let mut vca = Vca::new(config, i2c);
     splash_screen().await;
     analog3::start_operation().await;
     vca.run().await;
@@ -107,14 +111,36 @@ async fn run_vca(config: VcaConfig) {
 
 struct Vca {
     pub config: VcaConfig,
+    i2c: I2c<'static, Async, Master>,
+    pub dac_cv_depth: Mcp47x6,
+    pub dac_offset: Mcp47x6,
 }
 
 impl Vca {
-    pub fn new(config: VcaConfig) -> Self {
-        Self { config }
+    pub fn new(config: VcaConfig, i2c: I2c<'static, Async, Master>) -> Self {
+        let dac_cv_depth = Mcp47x6::new(mcp47x6::Address::A0);
+        let dac_offset = Mcp47x6::new(mcp47x6::Address::A1);
+
+        Self {
+            config,
+            i2c,
+            dac_cv_depth,
+            dac_offset,
+        }
     }
 
     pub async fn run(&mut self) {
+        self.dac_cv_depth
+            .initialize(&mut self.i2c, Default::default())
+            .await
+            .unwrap();
+        self.dac_offset
+            .initialize(&mut self.i2c, Default::default())
+            .await
+            .unwrap();
+        self.dac_cv_depth.update(&mut self.i2c, 0).await.unwrap();
+        self.dac_offset.update(&mut self.i2c, 0x8000).await.unwrap();
+
         let prop_request_receiver = analog3::get_prop_request_receiver();
         let mut reader_info_receiver = get_reader_info_receiver().await;
         loop {
@@ -125,9 +151,19 @@ impl Vca {
             .await
             {
                 Either::First(request) => self.config.handle_request(request),
-                Either::Second(reader_info) => self.config.translate(reader_info),
+                Either::Second(reader_info) => self.update(reader_info).await,
             }
         }
+    }
+
+    async fn update(&mut self, reader_info: InputReaderInfo) {
+        self.dac_cv_depth
+            .update(&mut self.i2c, reader_info.cv_depth)
+            .await
+            .unwrap();
+        let offset = (reader_info.offset as i32 + 0x8000).clamp(0, u16::MAX as i32) as u16;
+        self.dac_offset.update(&mut self.i2c, offset).await.unwrap();
+        self.config.translate(reader_info);
     }
 }
 

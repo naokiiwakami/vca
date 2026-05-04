@@ -9,10 +9,7 @@ use embassy_stm32::{
     Peri,
     adc::{Adc, SampleTime},
     dma,
-    exti::ExtiInput,
     flash::Error,
-    gpio::{Input, Level, Output},
-    mode::Async,
     peripherals::*,
 };
 use embassy_stm32::{adc::AdcChannel, bind_interrupts};
@@ -33,8 +30,6 @@ bind_interrupts!(struct Irqs {
 // communications ///////////////////////////////
 static WATCH_READER: Watch<ThreadModeRawMutex, InputReaderInfo, 2> = Watch::new();
 static CHANNEL_REQUEST: Channel<ThreadModeRawMutex, InputReaderRequest, 2> = Channel::new();
-static SIGNAL_GATE_1_READING: Signal<ThreadModeRawMutex, u16> = Signal::new();
-static SIGNAL_GATE_2_READING: Signal<ThreadModeRawMutex, u16> = Signal::new();
 static SIGNAL_STORAGE: Signal<ThreadModeRawMutex, Result<Value, Error>> = Signal::new();
 
 // constants ////////////////////////////////////
@@ -47,12 +42,6 @@ pub struct AdcResources {
 
     pub cv_depth: Peri<'static, PA0>,
     pub offset: Peri<'static, PA1>,
-}
-
-#[derive(Clone)]
-pub struct PotInfo {
-    pub cv_depth: u16,
-    pub offset: i16,
 }
 
 #[derive(Clone)]
@@ -145,8 +134,7 @@ impl InputReader {
         let request_receiver = CHANNEL_REQUEST.receiver();
         let mut reader_info_sender = WATCH_READER.sender();
         loop {
-            Timer::after_millis(10).await;
-            match select(Timer::after_millis(1000), request_receiver.receive()).await {
+            match select(Timer::after_millis(1), request_receiver.receive()).await {
                 Either::First(()) => {}
                 Either::Second(request) => match request {
                     InputReaderRequest::SmashForOffsetZeroPoint { reply } => {
