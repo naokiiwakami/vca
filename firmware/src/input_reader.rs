@@ -134,7 +134,7 @@ impl InputReader {
         let request_receiver = CHANNEL_REQUEST.receiver();
         let mut reader_info_sender = WATCH_READER.sender();
         loop {
-            match select(Timer::after_millis(1), request_receiver.receive()).await {
+            match select(Timer::after_micros(125), request_receiver.receive()).await {
                 Either::First(()) => {}
                 Either::Second(request) => match request {
                     InputReaderRequest::CalibratePotCenter { reply } => {
@@ -190,7 +190,6 @@ impl InputReader {
         let offset = (self.offset as i32 - self.offset_zero_point as i32)
             .clamp(i16::MIN as i32, i16::MAX as i32) as i16;
 
-        // debug!("cv_depth={:#x}, offset={}", cv_depth, offset);
         (cv_depth, offset)
     }
 

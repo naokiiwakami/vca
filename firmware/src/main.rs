@@ -127,7 +127,7 @@ async fn setup_peripherals(p: Peripherals) -> VcaResources {
     // I2C
     let i2c = {
         let mut i2c_config = i2c::Config::default();
-        i2c_config.frequency = Hertz(400_000);
+        i2c_config.frequency = Hertz(1_000_000);
         i2c_config.scl_pullup = true;
         i2c_config.sda_pullup = true;
         i2c_config.gpio_speed = Speed::High;

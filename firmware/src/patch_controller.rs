@@ -140,13 +140,49 @@ async fn calib_offset_zero_point(
 
     let mut low = 0x7000;
     let mut high = 0x9000;
-    let mut center = 0x8000;
 
     while low < high {
+        let center = ((low as u32 + high as u32) / 2) as u16;
         request_sender
             .send(CalibRequest::SetZeroPoint(center))
             .await;
+
+        // Wait for 1 second with blinking LEDs
+        let start = Instant::now();
+        let mut last_blink = start;
+        let mut button_pressed = false;
+        let mut last_button = button.get_level();
+
+        while start.elapsed() < Duration::from_secs(3) {
+            Timer::after_millis(10).await;
+            if last_blink.elapsed() > Duration::from_millis(70) {
+                ind_red.toggle();
+                ind_green.toggle();
+                last_blink = Instant::now();
+            }
+            let current_button = button.get_level();
+            if matches!(last_button, Level::Low) && matches!(current_button, Level::High) {
+                button_pressed = true;
+                break;
+            }
+            last_button = current_button;
+        }
+
+        // Turn off LEDs
+        ind_red.set_low();
+        ind_green.set_low();
+
+        // Adjust range based on button press
+        if button_pressed {
+            high = center - 1;
+        } else {
+            low = center + 1;
+        }
+
+        Timer::after_millis(1000).await;
     }
+
+    request_sender.send(CalibRequest::Smash).await;
 }
 
 #[embassy_executor::task]

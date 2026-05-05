@@ -1,17 +1,15 @@
 mod config;
 
 use analog3::{
-    self, IndicatorRequest,
+    self,
     addresses_common::*,
     definitions::*,
     mcp47x6::{self, Mcp47x6},
-    rng::{self, make_local_rng},
-    storage::{self, load_string, load_u8, load_u16, load_u16_or_default, load_u32},
-    utils::BackoffBlinker,
+    rng,
+    storage::{self, load_string, load_u16, load_u32},
 };
-use core::future::pending;
 use core::sync::atomic::{AtomicU32, Ordering};
-use defmt::{debug, warn};
+use defmt::debug;
 use embassy_executor::Spawner;
 use embassy_futures::select::{Either3, select3};
 use embassy_stm32::{
@@ -25,7 +23,6 @@ use embassy_sync::{
     mutex::Mutex,
     signal::Signal,
 };
-use embassy_time::Timer;
 use heapless::String;
 
 use crate::{
@@ -219,10 +216,15 @@ impl Vca {
             .update(&mut self.i2c, reader_info.cv_depth)
             .await
             .unwrap();
-        let offset = (reader_info.offset as i32 + self.offset_zero_point as i32)
-            .clamp(0, u16::MAX as i32) as u16;
+        let offset = self.calc_offset(reader_info.offset);
         self.dac_offset.update(&mut self.i2c, offset).await.unwrap();
         self.config.translate(reader_info);
+    }
+
+    fn calc_offset(&self, input: i16) -> u16 {
+        let amount = input.abs() as u32 * 2;
+        let mapped = ((amount * amount) >> 17) as i32 * input.signum() as i32;
+        (mapped + self.offset_zero_point as i32).clamp(0, u16::MAX as i32) as u16
     }
 }
 
